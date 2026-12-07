@@ -159,8 +159,10 @@ function attachAll(root: ParentNode) {
 
 function activate() {
   const html = document.documentElement
-  if (html.classList.contains('lg-css-glass')) return
-  html.classList.add('lg-css-glass')
+  if (html.classList.contains('lg-glass')) return
+  // 基础层：不合时机、不看 WebGL——每一块「引擎还没画出来」的表面都直接由 CSS 折射。
+  // 引擎画好了，`[data-glass-ready]` 一出现，CSS 就自动让位给画布。
+  html.classList.add('lg-glass')
   if (!observer) {
     observer = new ResizeObserver((entries) => {
       for (const entry of entries) apply(entry.target as HTMLElement)
@@ -184,59 +186,19 @@ function activate() {
   }).observe(document.body, { childList: true, subtree: true })
 }
 
-function hasWebGL2(): boolean {
-  try {
-    const canvas = document.createElement('canvas')
-    return !!canvas.getContext('webgl2')
-  } catch {
-    return false
-  }
-}
-
-let webglOk = true
-let forced = false
-
 /**
- * 开关 CSS 兜底。
- * - 没有 WebGL2，或引擎 2.5 秒还没画出任何玻璃：强制打开；
- * - 壁纸来自不带 CORS 的图源（Spotlight / NASA）：也强制打开，否则引擎的快照里没有这张图。
- * 关掉时把 host 上的透镜变量清掉，并让引擎重新测一次尺寸（`glass-measure`）以便接管。
+ * 图源不带 CORS（Spotlight / NASA）时，引擎的快照里没有这张图：整页压成 CSS 玻璃。
+ * 其余情况保持「谁画出来谁用引擎，没画出来的由 CSS 顶住」。
  */
-export function setCssGlass(force: boolean) {
-  forced = force
-  const html = document.documentElement
-  const on = forced || !webglOk
-  if (on) {
-    activate()
-    return
-  }
-  if (!html.classList.contains('lg-css-glass')) return
-  html.classList.remove('lg-css-glass')
-  document.querySelectorAll<HTMLElement>('[data-glass-host]').forEach((host) => {
-    host.style.removeProperty('--lg-lens')
-    host.dispatchEvent(new Event('glass-measure'))
-  })
+export function setCssGlass() {
+  activate()
 }
 
-/** 启动兜底判定：没有 WebGL2 立刻接管；有但 2.5 秒还没画出任何一块玻璃，也接管。 */
+/** 启动兜底：无条件挂上基础层，剩下的交给「每块玻璃自己有没有被画出来」。 */
 export function installCssGlassFallback() {
   if (started) return
   started = true
-  const start = () => {
-    webglOk = hasWebGL2()
-    if (!webglOk) {
-      activate()
-      return
-    }
-    window.setTimeout(() => {
-      const hosts = document.querySelectorAll('[data-glass-host]').length
-      const ready = document.querySelectorAll('[data-glass-host][data-glass-ready]').length
-      if (hosts > 0 && ready === 0) {
-        webglOk = false
-        activate()
-      }
-    }, 2500)
-  }
+  const start = () => activate()
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true })
   else start()
 }

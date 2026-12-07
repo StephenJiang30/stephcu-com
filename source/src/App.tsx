@@ -15,8 +15,6 @@ import { useWallpaper } from '@/hooks/useWallpaper'
 import { DEFAULT_SITES, ENGINES, ENGINE_IDS, STORAGE, WALLPAPER_SOURCES } from '@/lib/defaults'
 import { LOGO_SRC } from '@/lib/logo'
 import { directUrl } from '@/lib/search'
-import { setCssGlass } from '@/lib/cssGlass'
-import { needsCssGlass } from '@/lib/wallpaper'
 import type { EngineId, WallpaperId } from '@/lib/types'
 import { storageGet, storageSet } from '@/lib/util'
 
@@ -83,10 +81,6 @@ export default function App() {
     if (image) repaintGlass()
   }, [image, repaintGlass])
 
-  // 图源不带 CORS 时，引擎的快照里没有这张壁纸：整页换成 CSS 兜底玻璃（它采样的是合成后的页面）。
-  useEffect(() => {
-    setCssGlass(needsCssGlass(settings.source))
-  }, [settings.source])
   useEffect(() => {
     // 首屏字体与壁纸都可能晚到，统一补一次重绘。
     const timer = window.setTimeout(repaintGlass, 1200)
