@@ -118,7 +118,14 @@ export default function App() {
           : `${source.name} · ${day.slice(5).replace('-', '.')}`
 
   return (
-    <div className="relative min-h-dvh overflow-x-hidden">
+    <div
+      className="relative min-h-dvh overflow-x-hidden bg-[#182d43] bg-cover bg-center"
+      style={{
+        backgroundImage: image
+          ? `url("${image}")`
+          : 'radial-gradient(ellipse at 78% 8%, #728aba 0, transparent 55%), radial-gradient(ellipse at 6% 56%, #366e79 0, transparent 54%), radial-gradient(ellipse at 84% 92%, #645e88 0, transparent 58%), linear-gradient(145deg, #233c58, #132e43 55%, #1b233c)',
+      }}
+    >
 
       {/* 背景：普通定位的图层（不能是 fixed），玻璃才能把它拍进快照 */}
       <div
