@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: #182d43;
+  color: #f8faff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC", "Segoe UI",
+    "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+::selection {
+  background: rgba(213, 232, 255, 0.28);
+}
+
+/* 壁纸淡入 */
+@keyframes lg-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 点 logo 之后的环绕流光（与原页面一致） */
+@property --glow-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.intelligence-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  border-radius: 26px;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.65s ease,
+    visibility 0.65s;
+}
+
+.intelligence-glow.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.intelligence-glow-halo {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  filter: blur(14px);
+  opacity: 0.88;
+}
+
+.intelligence-glow-halo::before,
+.intelligence-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--glow-angle),
+    #68baff,
+    #7772ff 15%,
+    #bd6dff 28%,
+    #ff72ae 43%,
+    #ff9b64 56%,
+    #ffd99a 65%,
+    #ff9bcb 78%,
+    #9383ff 89%,
+    #68baff
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: intelligence-orbit 4s linear infinite;
+  animation-play-state: paused;
+}
+
+.intelligence-glow-halo::before {
+  padding: 13px;
+}
+
+.intelligence-glow::after {
+  padding: 2px;
+  opacity: 0.85;
+}
+
+.intelligence-glow.is-active .intelligence-glow-halo::before,
+.intelligence-glow.is-active::after {
+  animation-play-state: running;
+}
+
+@keyframes intelligence-orbit {
+  to {
+    --glow-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intelligence-glow-halo::before,
+  .intelligence-glow::after {
+    animation: none;
+  }
+}
