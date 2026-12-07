@@ -15,6 +15,8 @@ import { useWallpaper } from '@/hooks/useWallpaper'
 import { DEFAULT_SITES, ENGINES, ENGINE_IDS, STORAGE, WALLPAPER_SOURCES } from '@/lib/defaults'
 import { LOGO_SRC } from '@/lib/logo'
 import { directUrl } from '@/lib/search'
+import { setCssGlass } from '@/lib/cssGlass'
+import { needsCssGlass } from '@/lib/wallpaper'
 import type { EngineId, WallpaperId } from '@/lib/types'
 import { storageGet, storageSet } from '@/lib/util'
 
@@ -76,20 +78,15 @@ export default function App() {
     window.setTimeout(() => window.dispatchEvent(new Event('scroll')), 600)
   }, [])
 
-  // 壁纸画在 body 背景上：玻璃会把页面（含背景图）拍成快照，而 fixed 的独立图层它读不到。
+  // 壁纸到位后让玻璃重新取景：它可能在图片加载前已经拍过快照。
   useEffect(() => {
-    const scrim =
-      'linear-gradient(180deg, rgba(4,19,36,.33), rgba(6,20,41,.31) 35%, rgba(6,19,36,.5))'
-    const gradient =
-      'radial-gradient(ellipse at 78% 8%, #728aba 0, transparent 55%), radial-gradient(ellipse at 6% 56%, #366e79 0, transparent 54%), radial-gradient(ellipse at 84% 92%, #645e88 0, transparent 58%), linear-gradient(145deg, #233c58, #132e43 55%, #1b233c)'
-    const body = document.body
-    body.style.backgroundImage = image ? '' : gradient
-    body.style.backgroundSize = 'cover'
-    body.style.backgroundPosition = 'center'
-    document.body.style.backgroundColor = '#182d43'
     if (image) repaintGlass()
   }, [image, repaintGlass])
 
+  // 图源不带 CORS 时，引擎的快照里没有这张壁纸：整页换成 CSS 兜底玻璃（它采样的是合成后的页面）。
+  useEffect(() => {
+    setCssGlass(needsCssGlass(settings.source))
+  }, [settings.source])
   useEffect(() => {
     // 首屏字体与壁纸都可能晚到，统一补一次重绘。
     const timer = window.setTimeout(repaintGlass, 1200)
@@ -129,8 +126,19 @@ export default function App() {
   return (
     <div className="relative min-h-dvh overflow-x-hidden">
 
-      {/* 背景：普通定位的图片层，玻璃才能把它拍进快照 */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      {/* 背景：普通定位的图层（不能是 fixed），玻璃才能把它拍进快照 */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 overflow-hidden bg-[#182d43] bg-cover bg-center"
+        style={
+          image
+            ? undefined
+            : {
+                backgroundImage:
+                  'radial-gradient(ellipse at 78% 8%, #728aba 0, transparent 55%), radial-gradient(ellipse at 6% 56%, #366e79 0, transparent 54%), radial-gradient(ellipse at 84% 92%, #645e88 0, transparent 58%), linear-gradient(145deg, #233c58, #132e43 55%, #1b233c)',
+              }
+        }
+      >
         {image && (
           <img
             key={image}

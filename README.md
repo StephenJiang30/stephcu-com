@@ -21,8 +21,8 @@ pnpm build      # 产物 dist/
 ## 说明
 
 - 玻璃要把页面拍成快照再折射：壁纸必须画在页面流里（不能是 `position: fixed` 的独立图层）。
-- 跨域图片需带 CORS，玻璃里才看得到：Bing 每日一图 / Unsplash / Picsum 可用；
-  Windows Spotlight（peapix）与 NASA 不带 CORS，只能看到页面底色。故默认壁纸为 Bing 每日一图。
+- 不带 CORS 的图源（Windows Spotlight、NASA）引擎拍快照时读不到，页面会自动切换到 CSS 兜底玻璃（src/lib/cssGlass.ts），照样有折射；
+  没有 WebGL2 的浏览器也走这套兜底，所以任何情况下都有液态玻璃。
 
 ## 致谢
 

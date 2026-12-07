@@ -2,6 +2,17 @@ import { WALLPAPER_COLLECTIONS } from './defaults'
 import { shanghaiDay } from './util'
 import type { WallpaperId } from './types'
 
+/**
+ * 这些图源不带 CORS，WebGL 玻璃把页面拍成快照时读不到它们（整张图会被跳过，玻璃退化成纯色）。
+ * 遇到它们时整页改用 CSS 兜底玻璃（见 src/lib/cssGlass.ts）——它直接采样合成后的页面，
+ * 不受 CORS 限制，图照常折射。
+ */
+export const NO_CORS_SOURCES: WallpaperId[] = ['spotlight', 'nasa']
+
+export function needsCssGlass(source: WallpaperId): boolean {
+  return NO_CORS_SOURCES.includes(source)
+}
+
 /** 等一张图真正可显示（8 秒超时，可中止）。 */
 export function loadWallpaperImage(url: string, signal: AbortSignal): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
