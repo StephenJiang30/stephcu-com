@@ -15,7 +15,7 @@ export function SiteTile({ site }: { site: Site }) {
     >
       <GlassCard
         material="tinted"
-        className="h-full min-h-[126px] rounded-[24px] bg-white/60 px-4 py-4 text-neutral-900 transition-transform duration-300 ease-[cubic-bezier(.2,.7,.2,1)] group-hover:-translate-y-1 group-active:translate-y-0 group-active:scale-[0.985]"
+        className="h-full min-h-[126px] rounded-[24px] bg-white/30 px-4 py-4 text-neutral-900 transition-transform duration-300 ease-[cubic-bezier(.2,.7,.2,1)] group-hover:-translate-y-1 group-active:translate-y-0 group-active:scale-[0.985]"
       >
         <div className="flex h-full flex-col justify-between gap-4">
           <div className="flex items-start justify-between">
