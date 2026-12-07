@@ -119,7 +119,7 @@ export default function App() {
 
   return (
     <div
-      className="relative min-h-dvh overflow-x-hidden bg-[#182d43] bg-cover bg-center"
+      className="relative min-h-dvh bg-[#182d43] bg-cover bg-center"
       style={{
         backgroundImage: image
           ? `url("${image}")`

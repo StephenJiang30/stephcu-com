@@ -14,10 +14,8 @@ export function SiteTile({ site }: { site: Site }) {
       className="group block rounded-[24px] outline-none focus-visible:ring-2 focus-visible:ring-[#c6e5ff] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
     >
       <GlassCard
-        tint={0.12}
-        blur={2}
-        optics={{ frostMix: 0.38, refraction: 0.32, bendCurve: 20, saturation: 1.15 }}
-        className="h-full min-h-[126px] rounded-[24px] px-4 py-4 transition-transform duration-300 ease-[cubic-bezier(.2,.7,.2,1)] group-hover:-translate-y-1 group-active:translate-y-0 group-active:scale-[0.985]"
+        material="tinted"
+        className="h-full min-h-[126px] rounded-[24px] bg-white/60 px-4 py-4 text-neutral-900 transition-transform duration-300 ease-[cubic-bezier(.2,.7,.2,1)] group-hover:-translate-y-1 group-active:translate-y-0 group-active:scale-[0.985]"
       >
         <div className="flex h-full flex-col justify-between gap-4">
           <div className="flex items-start justify-between">
@@ -26,12 +24,12 @@ export function SiteTile({ site }: { site: Site }) {
             </span>
             <ArrowUpRightIcon
               size={15}
-              className="mt-0.5 text-white/45 transition group-hover:translate-x-px group-hover:-translate-y-px group-hover:text-white/80"
+              className="mt-0.5 text-neutral-500/70 transition group-hover:translate-x-px group-hover:-translate-y-px group-hover:text-neutral-700"
             />
           </div>
           <div className="min-w-0">
-            <div className="truncate text-sm font-semibold text-white [text-shadow:0_1px_2px_rgba(2,10,26,.65),0_2px_18px_rgba(2,10,26,.5)]">{site.name}</div>
-            <div className="mt-0.5 truncate text-[11px] text-white/70 [text-shadow:0_1px_2px_rgba(2,10,26,.6)]">{hostOf(site.url)}</div>
+            <div className="truncate text-sm font-semibold text-neutral-900">{site.name}</div>
+            <div className="mt-0.5 truncate text-[11px] text-neutral-600">{hostOf(site.url)}</div>
           </div>
         </div>
       </GlassCard>
