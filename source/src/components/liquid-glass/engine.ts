@@ -223,6 +223,8 @@ export type GlassView = {
    * hears the press and the keys itself: a view only says what it is.
    */
   button?: boolean
+  /** Set to false for independently animated buttons in a tight grid. */
+  cohesion?: boolean
   /** With `button`: the element a press must land in, when it is not the glass's host. */
   pressArea?: Element
   /**
@@ -2257,7 +2259,7 @@ function createEngine(): GlassEngine | null {
     const pool: Melt[] = []
     const showing = new Set<GlassView>()
     for (const v of views) {
-      if (v.button !== true || !v.visible) continue
+      if (v.button !== true || v.cohesion === false || !v.visible) continue
       showing.add(v)
       let m = lensOf.get(v)
       if (m === undefined) lensOf.set(v, (m = v.lens(false)))
@@ -2816,7 +2818,7 @@ function createEngine(): GlassEngine | null {
       const flashing = stepFlash(v, dt, still)
       const glowing = lit || flashing
       if (moving || glowing) running = busy = true
-      const melts = melting && v.button === true
+      const melts = melting && v.button === true && v.cohesion !== false
       if (melts && v.visible !== shownButtons.has(v)) regroup = true
       if (!v.visible) continue
       const again = v.repaint === true

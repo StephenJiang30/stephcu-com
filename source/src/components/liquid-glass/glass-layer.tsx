@@ -181,6 +181,8 @@ export type GlassLayerProps = {
   disabled?: boolean
   /** Swell on hover and grow when pressed (default). `false` keeps the glass still under the pointer. */
   swell?: boolean
+  /** Let nearby interactive glass surfaces join together (default). */
+  cohesion?: boolean
   /**
    * Change it (a counter) and the glass answers once: it swells as if hovered and pressed for a
    * moment. Meanwhile the host has `--glass-bend`, for content that
@@ -514,6 +516,7 @@ export function GlassLayer({
   trigger,
   disabled = false,
   swell = true,
+  cohesion = true,
   pulse,
   pulseHold,
   pull = true,
@@ -688,6 +691,7 @@ export function GlassLayer({
       // What this glass is, for the light of a press (see GLOW in engine.ts): one that swells is a
       // button and takes the flash of a press; one that holds still (a card) is a surface.
       button: swell,
+      cohesion,
       // A button is pulled after the pointer that holds it (PULL); glass that holds still (a card) is not.
       pull: pull && swell,
       grow: 1,
@@ -865,7 +869,7 @@ export function GlassLayer({
         // every frame of a pull would be painted from scratch each time.
         const most = px === 1 && py === 1 ? 0 : Math.max(w, h) <= PULL.smallUntil ? PULL.smallStretchMax : PULL.stretchMax
         // A button also keeps room for its side of a bridge to glass it melts into (COHESION).
-        const melt = swell ? Math.ceil(cohesionSoftness(h) / 4) + 3 : 0
+        const melt = swell && cohesion ? Math.ceil(cohesionSoftness(h) / 4) + 3 : 0
         // A drop shadow tuned softer or further than the kit's own (GlassOptics) needs more room
         // below and beside the glass; the kit's own keeps the room it always had.
         const tuned = tuneRef.current.optics
@@ -1320,7 +1324,7 @@ export function GlassLayer({
       nodRef.current = null
       unlit()
     }
-  }, [material, backdrop, live, roomX, roomY, fixedWidth, except, trigger, disabled, swell, pull, backdropReadable])
+  }, [material, backdrop, live, roomX, roomY, fixedWidth, except, trigger, disabled, swell, pull, cohesion, backdropReadable])
 
   return (
     <>
