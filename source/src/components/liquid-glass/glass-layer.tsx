@@ -562,6 +562,7 @@ export function GlassLayer({
     if (!canvas || !host || !ctx || !engine) return
 
     const clear = material === 'clear'
+    const wallpaperFallback = host.hasAttribute('data-glass-wallpaper-fallback')
     let w = 0
     let h = 0
     let hasDroplet = false
@@ -1168,6 +1169,16 @@ export function GlassLayer({
       },
       drawn: () => {
         if (ready) return
+        if (wallpaperFallback) {
+          // A GPU copy can return an empty frame without throwing, especially after scrolling.
+          // Keep the CSS surface until the middle of the WebGL frame has actually landed.
+          try {
+            const pixel = ctx.getImageData(Math.floor(canvas.width / 2), Math.floor(canvas.height * 0.4), 1, 1)
+            if (pixel.data[3] < 16) return
+          } catch {
+            return
+          }
+        }
         ready = true
         host.dataset.glassReady = ''
       },
@@ -1244,6 +1255,9 @@ export function GlassLayer({
         page.stale = true
         page.scrolled = false
         view.repaint = true
+      } else if (!entry.isIntersecting && wallpaperFallback && ready) {
+        ready = false
+        delete host.dataset.glassReady
       }
       view.visible = entry.isIntersecting
       dirty()

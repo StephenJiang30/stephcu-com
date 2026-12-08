@@ -15,6 +15,7 @@ export function SiteTile({ site }: { site: Site }) {
       className="group block rounded-[24px] outline-none focus-visible:ring-2 focus-visible:ring-[#c6e5ff] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
     >
       <GlassCard
+        data-glass-wallpaper-fallback=""
         tint={0.22}
         blur={1}
         optics={{ ...controlOptics, frostMix: 0.25, bendCurve: 10, saturation: 1.15 }}

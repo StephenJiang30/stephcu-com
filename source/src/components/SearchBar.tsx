@@ -83,8 +83,9 @@ export function SearchBar({
         value={engine}
         onValueChange={(value) => onEngine(value)}
         size="md"
-        className="steph-glass [&_button]:!text-white [&_span]:[text-shadow:0_1px_3px_rgba(2,10,26,.55)]"
+        className="steph-glass steph-glass-tabs [&_button]:!text-white [&_span]:[text-shadow:0_1px_3px_rgba(2,10,26,.55)]"
         highlightClassName="steph-glass-selection"
+        keepContentVisible
       />
 
       <div className="flex w-full items-center gap-2.5">

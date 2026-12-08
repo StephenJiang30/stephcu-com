@@ -33,6 +33,7 @@ export type GlassTabsProps<T extends string> = {
   /** Classes of the selected (resting) pill; its background colour is the lens colour. */
   highlightClassName?: string
   className?: string
+  keepContentVisible?: boolean
 }
 
 const sizes = {
@@ -49,6 +50,7 @@ export function GlassTabs<T extends string>({
   size = 'md',
   highlightClassName = 'bg-white dark:bg-neutral-700',
   className = '',
+  keepContentVisible = false,
   ...aria
 }: GlassTabsProps<T>) {
   return (
@@ -62,7 +64,7 @@ export function GlassTabs<T extends string>({
       data-glass-host=""
       className={`relative isolate inline-flex items-center gap-1 rounded-full bg-black/[0.05] p-1 dark:bg-white/[0.08] ${className}`}
     >
-      <GlassLens value={value} />
+      <GlassLens value={value} keepContentVisible={keepContentVisible} />
       {options.map((o) => {
         const selected = o.value === value
         return (

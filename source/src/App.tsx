@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 
 import { SearchBar } from '@/components/SearchBar'
 import { SiteTile } from '@/components/SiteTile'
@@ -21,6 +21,8 @@ import { LOGO_SRC } from '@/lib/logo'
 import { directUrl } from '@/lib/search'
 import type { EngineId, WallpaperId } from '@/lib/types'
 import { storageGet, storageSet } from '@/lib/util'
+
+const GRADIENT_WALLPAPER = 'radial-gradient(ellipse at 78% 8%, #728aba 0, transparent 55%), radial-gradient(ellipse at 6% 56%, #366e79 0, transparent 54%), radial-gradient(ellipse at 84% 92%, #645e88 0, transparent 58%), linear-gradient(145deg, #233c58, #132e43 55%, #1b233c)'
 
 function readEngine(): EngineId {
   const raw = storageGet(STORAGE.engine)
@@ -136,24 +138,17 @@ export default function App() {
     <div
       className="relative min-h-dvh bg-[#182d43] bg-cover bg-center"
       style={{
-        backgroundImage: image
-          ? `url("${image}")`
-          : 'radial-gradient(ellipse at 78% 8%, #728aba 0, transparent 55%), radial-gradient(ellipse at 6% 56%, #366e79 0, transparent 54%), radial-gradient(ellipse at 84% 92%, #645e88 0, transparent 58%), linear-gradient(145deg, #233c58, #132e43 55%, #1b233c)',
-      }}
+        '--wallpaper-image': image ? `url("${image}")` : GRADIENT_WALLPAPER,
+        backgroundImage: 'var(--wallpaper-image)',
+      } as CSSProperties}
     >
 
       {/* 背景：普通定位的图层（不能是 fixed），玻璃才能把它拍进快照 */}
       <div
         aria-hidden
+        data-wallpaper=""
         className="pointer-events-none absolute inset-0 overflow-hidden bg-[#182d43] bg-cover bg-center"
-        style={
-          image
-            ? undefined
-            : {
-                backgroundImage:
-                  'radial-gradient(ellipse at 78% 8%, #728aba 0, transparent 55%), radial-gradient(ellipse at 6% 56%, #366e79 0, transparent 54%), radial-gradient(ellipse at 84% 92%, #645e88 0, transparent 58%), linear-gradient(145deg, #233c58, #132e43 55%, #1b233c)',
-              }
-        }
+        style={image ? undefined : { backgroundImage: 'var(--wallpaper-image)' }}
       >
         {image && (
           <img

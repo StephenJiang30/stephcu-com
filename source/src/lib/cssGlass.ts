@@ -147,6 +147,8 @@ function apply(el: HTMLElement) {
 }
 
 const surface = '.steph-glass[data-glass-host], .steph-glass-search > [data-glass-host]'
+const wallpaperCard = '[data-glass-wallpaper-fallback]'
+const wallpaperLayer = '[data-wallpaper]'
 
 function visitSurfaces(node: Node, visit: (el: HTMLElement) => void) {
   if (!(node instanceof HTMLElement)) return
@@ -155,19 +157,79 @@ function visitSurfaces(node: Node, visit: (el: HTMLElement) => void) {
 }
 
 function activate() {
-  if (!supportsBackdropUrl() || typeof ResizeObserver !== 'function') return
+  if (typeof ResizeObserver !== 'function') return
+  const backdropUrl = supportsBackdropUrl()
+  const imageFilter = CSS.supports('filter', 'url(#x)')
+  let frame = 0
+  let wallpaper: HTMLElement | null = null
+
+  const updateCrops = () => {
+    frame = 0
+    if (!wallpaper) return
+    const cards = document.querySelectorAll<HTMLElement>(`${wallpaperCard}:not([data-glass-ready])`)
+    if (!cards.length) return
+    const box = wallpaper.getBoundingClientRect()
+    const photo = wallpaper.querySelector('img')
+    if (!box.width || !box.height || (photo && !photo.naturalWidth)) return
+    const scale = photo ? Math.max(box.width / photo.naturalWidth, box.height / photo.naturalHeight) : 1
+    const width = photo ? photo.naturalWidth * scale : box.width
+    const height = photo ? photo.naturalHeight * scale : box.height
+    const left = box.left + (box.width - width) / 2
+    const top = box.top + (box.height - height) / 2
+    const crops = Array.from(cards, card => ({ card, box: card.getBoundingClientRect() }))
+    const edgeZoom = 1.14
+    for (const { card, box } of crops) {
+      const x = left - box.left - card.clientLeft
+      const y = top - box.top - card.clientTop
+      card.style.setProperty('--wallpaper-crop-size', `${width}px ${height}px`)
+      card.style.setProperty('--wallpaper-crop-position', `${x}px ${y}px`)
+      card.style.setProperty('--wallpaper-edge-size', `${width * edgeZoom}px ${height * edgeZoom}px`)
+      card.style.setProperty('--wallpaper-edge-position', `${x * edgeZoom - card.clientWidth * (edgeZoom - 1) / 2}px ${y * edgeZoom - card.clientHeight * (edgeZoom - 1) / 2}px`)
+      card.dataset.wallpaperCrop = ''
+    }
+  }
+  const scheduleCrops = () => {
+    if (!frame) frame = requestAnimationFrame(updateCrops)
+  }
+
   const observer = new ResizeObserver((entries) => {
-    for (const entry of entries) apply(entry.target as HTMLElement)
+    for (const entry of entries) {
+      const el = entry.target as HTMLElement
+      const card = el.matches(wallpaperCard)
+      if (card || el === wallpaper) scheduleCrops()
+      if (el !== wallpaper && (backdropUrl || (card && imageFilter))) apply(el)
+    }
   })
-  const attach = (el: HTMLElement) => observer.observe(el)
+  const attach = (el: HTMLElement) => {
+    if (backdropUrl || el.matches(wallpaperCard)) observer.observe(el)
+  }
+  const findWallpaper = () => {
+    const next = document.querySelector<HTMLElement>(wallpaperLayer)
+    if (next !== wallpaper) {
+      if (wallpaper) observer.unobserve(wallpaper)
+      if (next) observer.observe(next)
+      wallpaper = next
+    }
+    scheduleCrops()
+  }
   visitSurfaces(document.body, attach)
+  findWallpaper()
+  document.addEventListener('load', (event) => {
+    if (event.target instanceof HTMLImageElement && event.target.parentElement === wallpaper) scheduleCrops()
+  }, true)
   new MutationObserver((records) => {
     for (const record of records) {
       if (record.type === 'attributes') {
         const el = record.target as HTMLElement
-        if (el.matches(surface)) apply(el)
+        if (el.hasAttribute('data-glass-ready')) continue
+        if (el.matches(wallpaperCard)) {
+          if (imageFilter) apply(el)
+          scheduleCrops()
+        } else if (backdropUrl && el.matches(surface)) apply(el)
         continue
       }
+      if (!wallpaper?.isConnected) findWallpaper()
+      else if (record.target === wallpaper) scheduleCrops()
       record.removedNodes.forEach((node) => {
         visitSurfaces(node, (el) => {
           if (!el.isConnected) observer.unobserve(el)

@@ -6,13 +6,12 @@
   color-scheme: dark;
 }
 
-html,
-body,
-#root {
+html {
   height: 100%;
 }
 
 body {
+  min-height: 100%;
   margin: 0;
   overflow-x: hidden;
   background-color: #182d43;
@@ -52,6 +51,43 @@ input {
   backdrop-filter: blur(var(--steph-glass-blur)) saturate(1.2) var(--lg-lens, );
 }
 
+/* Filter a crop of the actual wallpaper where SVG backdrop filters are unavailable. */
+[data-glass-wallpaper-fallback][data-wallpaper-crop]:not([data-glass-ready]) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-glass-wallpaper-fallback][data-wallpaper-crop]:not([data-glass-ready])::before,
+[data-glass-wallpaper-fallback][data-wallpaper-crop]:not([data-glass-ready])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image: var(--wallpaper-image);
+  background-repeat: no-repeat;
+}
+
+[data-glass-wallpaper-fallback][data-wallpaper-crop]:not([data-glass-ready])::before {
+  background-size: var(--wallpaper-crop-size);
+  background-position: var(--wallpaper-crop-position);
+  filter: blur(1px) saturate(1.1) brightness(.72) var(--lg-lens, );
+  opacity: .64;
+}
+
+[data-glass-wallpaper-fallback][data-wallpaper-crop]:not([data-glass-ready])::after {
+  padding: 8px;
+  background-size: var(--wallpaper-edge-size);
+  background-position: var(--wallpaper-edge-position);
+  filter: brightness(.9) saturate(1.15);
+  opacity: .78;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
 .steph-glass.steph-glass-panel:not([data-glass-ready]) {
   --steph-glass-fill: rgb(13 28 48 / 76%);
   --steph-glass-blur: 5px;
@@ -75,6 +111,15 @@ a:hover > .steph-glass:not([data-glass-ready]) {
 
 .steph-glass-row {
   background: linear-gradient(155deg, rgb(201 233 255 / 10%), rgb(164 208 249 / 3%) 70%, rgb(198 227 255 / 8%));
+}
+
+/* The official moving lens reads the resting pill's computed background color. */
+.steph-glass.steph-glass-tabs:not([data-glass-ready]) {
+  background-color: rgb(28 54 78 / 46%);
+}
+
+.steph-glass-selection {
+  background-color: rgb(77 116 150 / 42%);
 }
 
 .steph-glass-row[data-editing] {

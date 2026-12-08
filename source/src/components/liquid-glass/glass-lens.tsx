@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef } from 'react'
 import { GlassBackdropReadable } from './glass-availability'
 
-import { drawAround } from './dom-snapshot'
+import { drawAround, drawDom } from './dom-snapshot'
 import { GlassStyles } from './glass-layer'
 import { SPRINGS, clamp, getGlassEngine, lerp, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
 
@@ -129,9 +129,11 @@ export type GlassLensProps = {
   /** The selected value (any change slides the lens). `null` = nothing selected. */
   value: string | number | null
   disabled?: boolean
+  /** Layer the original, full-colour option content over the moving glass. */
+  keepContentVisible?: boolean
 }
 
-export function GlassLens({ value, disabled = false }: GlassLensProps) {
+export function GlassLens({ value, disabled = false, keepContentVisible = false }: GlassLensProps) {
   const backdropReadable = useContext(GlassBackdropReadable)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const syncRef = useRef<((slide: boolean) => void) | null>(null)
@@ -335,7 +337,27 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
           surface,
           edgeClear: 0,
           refraction: {
-            paint: (back, front) => {
+            paint: keepContentVisible ? (back) => {
+              const left = box.left - padX
+              const top = box.top - padTop
+              const width = root.offsetWidth + 2 * padX
+              const height = root.offsetHeight + padTop + padBottom
+              back.fillStyle = surfaceColorOf(root.parentElement)
+              back.fillRect(0, 0, width, height)
+              drawDom(back, document.body, {
+                origin: { left, top },
+                region: { left, top, right: left + width, bottom: top + height },
+                skip: (el) => el === root || el.hasAttribute('data-glass-skip'),
+                onStale: () => {
+                  view.dirty = true
+                  engine.wake()
+                },
+              })
+              back.fillStyle = getComputedStyle(root).backgroundColor
+              back.beginPath()
+              back.roundRect(padX, padTop, box.width, box.height, box.height / 2)
+              back.fill()
+            } : (back, front) => {
               back.translate(padX, padTop)
               front.translate(padX, padTop)
               paintOptions(back, front, root, selectedColor, through, () => {
@@ -546,6 +568,10 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
     root.style.touchAction = 'pan-y'
     const io = new IntersectionObserver(([entry]) => {
       view.visible = entry.isIntersecting
+      if (entry.isIntersecting && active) {
+        view.dirty = true
+        engine.wake()
+      }
     })
     io.observe(root)
     const ro = new ResizeObserver(() => {
@@ -572,7 +598,7 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
       delete root.dataset.glassMoving
       delete root.dataset.glassTraveling
     }
-  }, [disabled, backdropReadable])
+  }, [disabled, backdropReadable, keepContentVisible])
 
   useEffect(() => {
     syncRef.current?.(true)
@@ -584,7 +610,7 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
       <canvas
         ref={canvasRef}
         aria-hidden
-        style={{ position: 'absolute', zIndex: 30, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 }}
+        style={{ position: 'absolute', zIndex: keepContentVisible ? 10 : 30, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 }}
       />
     </>
   )
