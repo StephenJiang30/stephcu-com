@@ -18,12 +18,12 @@ export function SiteTile({ site }: { site: Site }) {
         tint={0.22}
         blur={1}
         optics={{ ...controlOptics, frostMix: 0.25, bendCurve: 10, saturation: 1.15 }}
-        className="steph-glass h-full min-h-[126px] rounded-[24px] px-4 py-4 transition-transform duration-300 ease-[cubic-bezier(.2,.7,.2,1)] group-hover:-translate-y-1 group-active:translate-y-0 group-active:scale-[0.985]"
+        className="steph-glass h-full min-h-[90px] rounded-[24px] px-3 py-2.5 transition-transform duration-300 ease-[cubic-bezier(.2,.7,.2,1)] group-hover:-translate-y-1 group-active:translate-y-0 group-active:scale-[0.985] sm:min-h-[94px] sm:px-3.5"
       >
-        <div className="flex h-full flex-col justify-between gap-4">
+        <div className="flex h-full flex-col justify-between gap-1.5">
           <div className="flex items-start justify-between">
-            <span className="grid size-[38px] place-items-center overflow-hidden rounded-xl border border-white/70 bg-gradient-to-br from-white to-[#e5eef8] shadow-[0_3px_10px_rgba(3,21,47,.18)]">
-              <SiteIcon site={site} className="size-[25px] object-contain" />
+            <span className="grid size-8 place-items-center overflow-hidden rounded-xl border border-white/70 bg-gradient-to-br from-white to-[#e5eef8] shadow-[0_3px_10px_rgba(3,21,47,.18)]">
+              <SiteIcon site={site} className="size-[22px] object-contain" />
             </span>
             <ArrowUpRightIcon
               size={15}
@@ -32,7 +32,7 @@ export function SiteTile({ site }: { site: Site }) {
           </div>
           <div className="min-w-0">
             <div className="truncate text-sm font-semibold text-white [text-shadow:0_1px_2px_rgba(2,10,26,.65),0_2px_18px_rgba(2,10,26,.5)]">{site.name}</div>
-            <div className="mt-0.5 truncate text-[11px] text-white/70 [text-shadow:0_1px_2px_rgba(2,10,26,.6)]">{hostOf(site.url)}</div>
+            <div className="mt-0.5 truncate text-[11px] leading-tight text-white/70 [text-shadow:0_1px_2px_rgba(2,10,26,.6)]">{hostOf(site.url)}</div>
           </div>
         </div>
       </GlassCard>

@@ -13,7 +13,7 @@ export const ENGINES: Record<
 > = {
   bing: { action: 'https://www.bing.com/search', name: 'q', placeholder: '用 Bing 搜索网页', label: 'Bing' },
   google: { action: 'https://www.google.com/search', name: 'q', placeholder: '用 Google 搜索网页', label: 'Google' },
-  baidu: { action: 'https://www.baidu.com/s', name: 'wd', placeholder: '用 Baidu 搜索网页', label: '百度' },
+  baidu: { action: 'https://www.baidu.com/s', name: 'wd', placeholder: '用 Baidu 搜索网页', label: 'Baidu' },
 }
 
 export const ENGINE_IDS = Object.keys(ENGINES) as EngineId[]
@@ -42,7 +42,7 @@ export const DEFAULT_SITES: Site[] = [
 ]
 
 export const WALLPAPER_SOURCES: Record<WallpaperId, { name: string; link: string; hint?: string }> = {
-  spotlight: { name: 'Windows Spotlight', link: 'https://peapix.com/spotlight', hint: '微软聚焦精选风景，可随心换一张' },
+  spotlight: { name: 'Windows Spotlight', link: 'https://support.microsoft.com/en-us/windows/experience/personalization/customize-the-lock-screen-in-windows', hint: '微软 Windows 锁屏原图，每日更新，可手动换图' },
   bing: { name: 'Bing 每日一图', link: 'https://www.bing.com/', hint: '每日一幅世界风景，跟随今天更新' },
   unsplash: { name: 'Unsplash 精选风景', link: 'https://unsplash.com/', hint: '精选山野、湖泊与森林，每日轮换' },
   picsum: { name: 'Lorem Picsum 每日摄影', link: 'https://picsum.photos/', hint: '每天一张随机摄影，让风景多点惊喜' },

@@ -21,8 +21,8 @@ pnpm build      # 产物 dist/
 ## 说明
 
 - 玻璃要把页面拍成快照再折射：壁纸必须画在页面流里（不能是 `position: fixed` 的独立图层）。
-- 不带 CORS 的图源（Windows Spotlight、NASA）引擎拍快照时读不到，页面会自动切换到 CSS 兜底玻璃（src/lib/cssGlass.ts），照样有折射；
-  没有 WebGL2 的浏览器也走这套兜底，所以任何情况下都有液态玻璃。
+- 壁纸无法通过 CORS 读取，或浏览器没有 WebGL2 时，页面会使用 CSS 玻璃。支持 SVG 位移滤镜的浏览器仍可显示折射。
+- [Windows Spotlight 刷新工作流](.github/workflows/spotlight.yml) 每天从微软锁屏服务取图，在 `spotlight-data` 分支更新链接清单。页面直接从微软 CDN 加载原图。
 
 ## 致谢
 

@@ -2,17 +2,6 @@ import { WALLPAPER_COLLECTIONS } from './defaults'
 import { shanghaiDay } from './util'
 import type { WallpaperId } from './types'
 
-/**
- * 这些图源不带 CORS，WebGL 玻璃把页面拍成快照时读不到它们（整张图会被跳过，玻璃退化成纯色）。
- * 遇到它们时整页改用 CSS 兜底玻璃（见 src/lib/cssGlass.ts）——它直接采样合成后的页面，
- * 不受 CORS 限制，图照常折射。
- */
-export const NO_CORS_SOURCES: WallpaperId[] = ['spotlight', 'nasa']
-
-export function needsCssGlass(source: WallpaperId): boolean {
-  return NO_CORS_SOURCES.includes(source)
-}
-
 /** 等一张图真正可显示（8 秒超时，可中止）。 */
 export function loadWallpaperImage(url: string, signal: AbortSignal): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -50,39 +39,57 @@ export function loadWallpaperImage(url: string, signal: AbortSignal): Promise<HT
   })
 }
 
-/** Peapix 的 Spotlight 合集，带浏览器端 CORS。缓存 30 分钟。 */
-export type SpotlightFeed = { time: number; photos: string[] } | null
+const SPOTLIGHT_FEED = 'https://raw.githubusercontent.com/StephenJiang30/stephcu-com/refs/heads/spotlight-data/spotlight.json'
+type SpotlightPhoto = { landscape: string; portrait: string | null }
+export type SpotlightFeed = { day: string; time: number; photos: SpotlightPhoto[] } | null
+
+function spotlightImage(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && url.hostname === 'res.public.onecdn.static.microsoft' &&
+      url.pathname.startsWith('/creativeservice/') ? url.href : null
+  } catch {
+    return null
+  }
+}
 
 export async function loadSpotlightPhotos(
   feed: SpotlightFeed,
+  day: string,
   controller: AbortController,
-): Promise<SpotlightFeed> {
-  if (feed && Date.now() - feed.time < 1800000) return feed
-  const timeout = window.setTimeout(() => controller.abort(), 6500)
+): Promise<NonNullable<SpotlightFeed>> {
+  if (feed && (feed.day === day || Date.now() - feed.time < 120000)) return feed
+  // Time out the metadata request independently so the previous official feed remains usable.
+  const request = new AbortController()
+  const cancel = () => request.abort()
+  const timeout = window.setTimeout(cancel, 6500)
+  controller.signal.addEventListener('abort', cancel, { once: true })
   try {
-    const response = await fetch('https://peapix.com/spotlight/feed?n=8', {
-      signal: controller.signal,
+    if (controller.signal.aborted) cancel()
+    const response = await fetch(`${SPOTLIGHT_FEED}?day=${day}`, {
+      signal: request.signal,
+      cache: 'no-store',
       credentials: 'omit',
       referrerPolicy: 'no-referrer',
     })
     if (!response.ok) throw new Error('Spotlight feed unavailable')
-    const data: unknown = await response.json()
-    if (!Array.isArray(data)) throw new Error('Invalid Spotlight feed')
-    const photos = data
-      .map((photo: { fullUrl?: string }) => {
-        try {
-          const url = new URL(String(photo.fullUrl))
-          return url.protocol === 'https:' && url.hostname === 'img.peapix.com' ? url.href : null
-        } catch {
-          return null
-        }
-      })
-      .filter((value): value is string => Boolean(value))
+    const data = (await response.json()) as { day?: unknown; photos?: unknown }
+    if (typeof data.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.day) || !Array.isArray(data.photos)) {
+      throw new Error('Invalid Spotlight feed')
+    }
+    const photos = data.photos.flatMap((photo: { landscape?: unknown; portrait?: unknown } | null) => {
+      const landscape = spotlightImage(photo?.landscape)
+      return landscape ? [{ landscape, portrait: spotlightImage(photo?.portrait) }] : []
+    })
     if (!photos.length) throw new Error('Empty Spotlight feed')
-    if (controller.signal.aborted) throw new Error('Aborted')
-    return { time: Date.now(), photos }
+    return { day: data.day, time: Date.now(), photos }
+  } catch (error) {
+    if (feed && !controller.signal.aborted) return { ...feed, time: Date.now() }
+    throw error
   } finally {
     window.clearTimeout(timeout)
+    controller.signal.removeEventListener('abort', cancel)
   }
 }
 
@@ -129,11 +136,10 @@ export async function resolveWallpaperUrl(
 ): Promise<string> {
   if (id === 'gradient') return ''
   if (id === 'spotlight') {
-    const next = await loadSpotlightPhotos(feed, controller)
+    const next = await loadSpotlightPhotos(feed, day, controller)
     onFeed(next)
-    const photos = next?.photos ?? []
-    if (!photos.length) throw new Error('Empty Spotlight feed')
-    const url = photos[offset % photos.length]
+    const photo = next.photos[offset % next.photos.length]
+    const url = window.matchMedia('(orientation: portrait)').matches && photo.portrait ? photo.portrait : photo.landscape
     await loadWallpaperImage(url, controller.signal)
     return url
   }

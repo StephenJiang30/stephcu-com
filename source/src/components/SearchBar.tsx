@@ -1,5 +1,8 @@
 import { useRef, useState } from 'react'
 
+import baiduLogo from '@/assets/baidu.png'
+import bingLogo from '@/assets/bing.svg'
+import googleLogo from '@/assets/google.png'
 import { GlassButton, GlassTabs } from '@/components/liquid-glass'
 import {
   GlassSearch,
@@ -12,24 +15,14 @@ import { controlOptics } from '@/lib/glassAppearance'
 import { directUrl, requestSuggestions, suggestionsFrom } from '@/lib/search'
 import type { EngineId } from '@/lib/types'
 
-const ENGINE_ICON: Record<EngineId, string> = {
-  bing: 'B',
-  google: 'G',
-  baidu: '百',
+const ENGINE_LOGO: Record<EngineId, string> = {
+  bing: bingLogo,
+  google: googleLogo,
+  baidu: baiduLogo,
 }
 
-function EngineDot({ engine }: { engine: EngineId }) {
-  const tint =
-    engine === 'bing' ? '#0aa1e0' : engine === 'google' ? '#ea4335' : '#2932e1'
-  return (
-    <span
-      aria-hidden
-      className="grid size-5 place-items-center rounded-[6px] text-[11px] font-bold text-white"
-      style={{ background: tint }}
-    >
-      {ENGINE_ICON[engine]}
-    </span>
-  )
+function EngineLogo({ engine }: { engine: EngineId }) {
+  return <img src={ENGINE_LOGO[engine]} alt="" className="size-5 shrink-0 rounded-[5px] bg-white object-contain p-0.5" />
 }
 
 export function SearchBar({
@@ -58,7 +51,7 @@ export function SearchBar({
   const layer: GlassSearchLayer = {
     value: engine,
     label: ENGINES[engine].label,
-    icon: <EngineDot engine={engine} />,
+    icon: <EngineLogo engine={engine} />,
     search: async (text, signal): Promise<GlassSearchItem[]> => {
       // 网址直接交给回车处理，不请求联想词。
       if (!text || directUrl(text)) return []
@@ -70,7 +63,7 @@ export function SearchBar({
   return (
     <div
       ref={inputRef}
-      className="flex w-full flex-col items-center gap-3"
+      className="flex w-full flex-col items-center gap-2"
       onKeyDownCapture={(event) => {
         if (event.key !== 'Enter') return
         handledRef.current = false
@@ -85,7 +78,7 @@ export function SearchBar({
         options={ENGINE_IDS.map((id) => ({
           value: id,
           label: ENGINES[id].label,
-          icon: <EngineDot engine={id} />,
+          icon: <EngineLogo engine={id} />,
         }))}
         value={engine}
         onValueChange={(value) => onEngine(value)}

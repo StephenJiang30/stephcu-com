@@ -59,8 +59,10 @@ export function useWallpaper() {
       const today = shanghaiDay()
       const offset = current.offsets[id] ?? 0
       const key = id === 'gradient' ? id : `${id}:${today}:${offset}`
+      const spotlightDue = id === 'spotlight' && feedRef.current?.day !== today &&
+        (!feedRef.current || Date.now() - feedRef.current.time >= 120000)
 
-      if (!force && (document.hidden || loadedKeyRef.current === key || pendingKeyRef.current === key)) return
+      if (!force && (document.hidden || (!spotlightDue && loadedKeyRef.current === key) || pendingKeyRef.current === key)) return
       if (!force && Date.now() - lastAttemptRef.current < 60000) return
 
       controllerRef.current?.abort()
@@ -70,7 +72,8 @@ export function useWallpaper() {
       lastAttemptRef.current = Date.now()
       const token = ++tokenRef.current
 
-      if (loadedKeyRef.current !== key) {
+      const keepSpotlight = id === 'spotlight' && loadedKeyRef.current.startsWith('spotlight:')
+      if (loadedKeyRef.current !== key && !keepSpotlight) {
         setImage('')
         loadedKeyRef.current = ''
       }
@@ -98,7 +101,7 @@ export function useWallpaper() {
         setCreditState('ready')
       } catch {
         if (token !== tokenRef.current) return
-        if (loadedKeyRef.current === key) {
+        if (loadedKeyRef.current === key || keepSpotlight) {
           setStatus('ready')
           setCreditState('ready')
         } else {

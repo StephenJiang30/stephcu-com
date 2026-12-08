@@ -1172,7 +1172,9 @@ export function GlassLayer({
         host.dataset.glassReady = ''
       },
       lost: () => {
+        ready = false
         delete host.dataset.glassReady
+        page.stale = true
         view.grow = 1
       },
     }
@@ -1237,9 +1239,15 @@ export function GlassLayer({
     target.addEventListener('pointerenter', onEnter)
     target.addEventListener('pointerleave', onLeave)
     const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !view.visible) {
+        // A card entering the overscan must sample the wallpaper at its current position.
+        page.stale = true
+        page.scrolled = false
+        view.repaint = true
+      }
       view.visible = entry.isIntersecting
       dirty()
-    })
+    }, { rootMargin: '160px 0px' })
     io.observe(host)
     const ro = new ResizeObserver(dirty)
     ro.observe(host)

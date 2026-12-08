@@ -1,0 +1,51 @@
+name: Refresh Windows Spotlight
+
+on:
+  schedule:
+    - cron: '17 16,19,22 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/spotlight.yml'
+      - 'scripts/refresh-spotlight.mjs'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: spotlight-feed
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Publish current lock-screen image links
+        shell: bash
+        run: |
+          ref=refs/heads/spotlight-data
+          previous=()
+          parent=()
+          remote=$(git ls-remote origin "$ref")
+          if [[ -n "$remote" ]]; then
+            git fetch --depth=1 origin "$ref"
+            parent=(-p FETCH_HEAD)
+            git show FETCH_HEAD:spotlight.json > "$RUNNER_TEMP/previous-spotlight.json"
+            previous=("$RUNNER_TEMP/previous-spotlight.json")
+          fi
+
+          node scripts/refresh-spotlight.mjs "${previous[@]}" > "$RUNNER_TEMP/spotlight.json"
+          if [[ ${#previous[@]} -gt 0 ]] && cmp -s "${previous[0]}" "$RUNNER_TEMP/spotlight.json"; then
+            exit 0
+          fi
+
+          blob=$(git hash-object -w "$RUNNER_TEMP/spotlight.json")
+          tree=$(printf '100644 blob %s\tspotlight.json\n' "$blob" | git mktree)
+          commit=$(git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit-tree "$tree" "${parent[@]}" -m 'Refresh Windows Spotlight lock-screen photos')
+          git push origin "$commit:$ref"

@@ -168,8 +168,8 @@ export default function App() {
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(4,19,36,.33),rgba(6,20,41,.31)_35%,rgba(6,19,36,.5))]" />
       </div>
 
-      <div data-glass-skip="" className="relative mx-auto w-full max-w-[1120px] px-4 pb-16 sm:px-6 lg:px-10">
-        <header className="flex min-h-[82px] items-center justify-between gap-3 sm:min-h-[100px] sm:gap-6">
+      <div data-glass-skip="" className="relative mx-auto w-full max-w-[1120px] px-4 pb-8 sm:px-6 lg:px-10">
+        <header className="flex min-h-16 items-center justify-between gap-3 sm:gap-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
@@ -226,31 +226,31 @@ export default function App() {
           </div>
         </header>
 
-        <section className="mx-auto max-w-[880px] pb-7 pt-8 text-center sm:pb-9 sm:pt-12">
+        <section className="mx-auto max-w-[880px] pb-3 pt-3 text-center">
           <span className="text-[9px] font-medium tracking-[0.2em] text-white/55 sm:text-[10px] sm:tracking-[0.23em]">
             YOUR EVERYDAY LAUNCHPAD
           </span>
-          <h2 className="mt-4 text-balance font-semibold leading-[1.22] tracking-[-.035em] text-white [font-size:clamp(32px,8.5vw,60px)]">
+          <h2 className="mt-2 text-balance font-semibold leading-[1.16] tracking-[-.035em] text-white [font-size:clamp(32px,8.5vw,52px)]">
             心系生活<em className="not-italic text-white/85">每一程</em>
           </h2>
-          <p className="mt-3 text-[13px] text-white/70 sm:text-sm">Caring for every journey</p>
+          <p className="mt-1.5 text-[13px] text-white/70 sm:text-sm">Caring for every journey</p>
         </section>
 
         <section aria-label="网页搜索" className="mx-auto w-full max-w-[720px]">
           <SearchBar engine={engine} onEngine={setEngine} inputRef={searchRef} onSearch={runSearch} />
-          <p className="mt-3 hidden text-center text-[10px] text-white/60 [text-shadow:0_1px_3px_rgba(2,10,26,.6)] sm:block">
+          <p className="mt-2 hidden text-center text-[10px] text-white/60 [text-shadow:0_1px_3px_rgba(2,10,26,.6)] sm:block">
             按 <kbd className="rounded border border-white/20 bg-white/10 px-1 py-px">/</kbd> 开始搜索 · ↑↓
             选择联想词 · 输入网址后回车直达
           </p>
         </section>
 
-        <section aria-labelledby="siteTitle" className="mt-12 sm:mt-14">
-          <div className="mb-4 flex items-end justify-between gap-4 px-1">
+        <section aria-labelledby="siteTitle" className="mt-4">
+          <div className="mb-2.5 flex items-end justify-between gap-4 px-1">
             <div>
-              <span className="text-[9px] font-medium tracking-[0.19em] text-white/55">YOUR FAVORITES</span>
+              <span className="block text-[9px] leading-tight font-medium tracking-[0.19em] text-white/55">YOUR FAVORITES</span>
               <h2
                 id="siteTitle"
-                className="mt-1 text-[21px] font-semibold tracking-[-.02em] text-white sm:text-[23px]"
+                className="mt-1 text-[21px] font-semibold leading-tight tracking-[-.02em] text-white sm:text-[23px]"
               >
                 快捷入口
               </h2>
@@ -258,7 +258,7 @@ export default function App() {
             <span className="pb-0.5 text-[11px] text-white/50">{sites.length} 个站点</span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          <div className="grid grid-cols-2 gap-2 min-[480px]:grid-cols-3 sm:gap-2.5 md:grid-cols-4 lg:grid-cols-5">
             {sites.map((site) => (
               <SiteTile key={site.id} site={site} />
             ))}
@@ -270,7 +270,7 @@ export default function App() {
           </div>
         </section>
 
-        <footer className="mt-10 flex flex-col gap-1.5 border-t border-white/10 pt-5 text-[10px] leading-relaxed text-white/60 [text-shadow:0_1px_3px_rgba(2,10,26,.6)] sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <footer className="mt-6 flex flex-col gap-1.5 border-t border-white/10 pt-3 text-[10px] leading-relaxed text-white/60 [text-shadow:0_1px_3px_rgba(2,10,26,.6)] sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <span className="flex flex-wrap items-center gap-2">
             <span>Stephcu</span>
             <span className="inline-flex items-center gap-1">
@@ -309,7 +309,7 @@ export default function App() {
               source.name
             )}
             {settings.source === 'nasa' && creditState === 'ready' && ' · NASA / ESA / CSA / STScI / JPL-Caltech'}
-            {settings.source === 'spotlight' && creditState === 'ready' && ' · Peapix'}
+            {settings.source === 'spotlight' && creditState === 'ready' && ' · Microsoft'}
             {creditState === 'fallback' && ' · 暂不可用，显示渐变'}
             {' · 偏好保存在当前浏览器'}
           </span>
