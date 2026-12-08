@@ -19,6 +19,7 @@ import { SegmentedControl, SegmentedControlItem } from '@ui-sdk/react/segmented-
 import type { ReactNode } from 'react'
 
 import { GlassLens } from './glass-lens'
+import { GlassLayer, type GlassOptics } from './glass-layer'
 
 export type GlassTabOption<T extends string> = { value: T; label: ReactNode; icon?: ReactNode; 'aria-label'?: string }
 
@@ -34,6 +35,8 @@ export type GlassTabsProps<T extends string> = {
   highlightClassName?: string
   className?: string
   keepContentVisible?: boolean
+  /** An independent glass surface behind the options and their selection lens. */
+  trackGlass?: { tint: number; optics?: GlassOptics }
 }
 
 const sizes = {
@@ -51,6 +54,7 @@ export function GlassTabs<T extends string>({
   highlightClassName = 'bg-white dark:bg-neutral-700',
   className = '',
   keepContentVisible = false,
+  trackGlass,
   ...aria
 }: GlassTabsProps<T>) {
   return (
@@ -61,10 +65,16 @@ export function GlassTabs<T extends string>({
         if (next !== null) onValueChange(next)
       }}
       name={name}
-      data-glass-host=""
-      className={`relative isolate inline-flex items-center gap-1 rounded-full bg-black/[0.05] p-1 dark:bg-white/[0.08] ${className}`}
+      data-glass-host={trackGlass ? undefined : ''}
+      data-glass-tab-track={trackGlass ? '' : undefined}
+      className={`relative isolate inline-flex items-center gap-1 rounded-full p-1 ${trackGlass ? '' : 'bg-black/[0.05] dark:bg-white/[0.08]'} ${className}`}
     >
       <GlassLens value={value} keepContentVisible={keepContentVisible} />
+      {trackGlass && (
+        <span aria-hidden data-glass-host="" data-glass-tab-surface="" className="pointer-events-none absolute inset-0 -z-10 rounded-full border border-white/20 bg-white/10 backdrop-blur-sm">
+          <GlassLayer material="clear" tint={trackGlass.tint} optics={trackGlass.optics} trigger="[data-glass-tab-track]" pull={false} />
+        </span>
+      )}
       {options.map((o) => {
         const selected = o.value === value
         return (

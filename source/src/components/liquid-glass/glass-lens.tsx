@@ -183,6 +183,10 @@ export function GlassLens({ value, disabled = false, keepContentVisible = false 
     // Beneath the clear lens a label takes the selected colour too, so the colour changes at the
     // lens's edge. Not where the label would be lost on the track: there it keeps its own.
     const through = (own: string) => (reads(selectedColor) >= reads(own) ? selectedColor : own)
+    const trackTint = () => {
+      const style = getComputedStyle(root)
+      return style.getPropertyValue('--glass-track-tint').trim() || style.backgroundColor
+    }
     const mx: Spring = { x: 0, v: 0 }
     const my: Spring = { x: 0, v: 0 }
     const mw: Spring = { x: 0, v: 0 }
@@ -353,7 +357,7 @@ export function GlassLens({ value, disabled = false, keepContentVisible = false 
                   engine.wake()
                 },
               })
-              back.fillStyle = getComputedStyle(root).backgroundColor
+              back.fillStyle = trackTint()
               back.beginPath()
               back.roundRect(padX, padTop, box.width, box.height, box.height / 2)
               back.fill()
@@ -418,7 +422,7 @@ export function GlassLens({ value, disabled = false, keepContentVisible = false 
       color = [c[0], c[1], c[2]]
       const s = engine.resolveColor(surfaceColorOf(root.parentElement))
       surface = [s[0], s[1], s[2]]
-      const t = engine.resolveColor(getComputedStyle(root).backgroundColor)
+      const t = engine.resolveColor(trackTint())
       track = [lerp(s[0], t[0], t[3]), lerp(s[1], t[1], t[3]), lerp(s[2], t[2], t[3])]
       const st = getComputedStyle(el)
       if (!active) selectedColor = st.color

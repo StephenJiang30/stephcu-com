@@ -59,6 +59,8 @@ export type GlassSearchProps = {
   blur?: number
   /** Fine-tuning of the glass (see GlassOptics). */
   optics?: GlassOptics
+  /** Give the field the kit's hover and press spring while keeping the editor in place. */
+  spring?: boolean
   /** `quick`: the field grows into its results in 250 ms and shuts in 200 (Emil Kowalski's timings), not about 640 ms and 1.6 s. Default: the page's tempo (`setGlassTempo`), else `default`. */
   tempo?: GlassTempo
   /** Sizes the field: its width is yours (`w-96`, `w-full max-w-xl`). */
@@ -209,6 +211,7 @@ export function GlassSearch({
   tint = 0.74,
   blur = 3.5,
   optics,
+  spring = false,
   tempo,
   className = '',
 }: GlassSearchProps) {
@@ -461,7 +464,7 @@ export function GlassSearch({
         {row.item.icon ?? row.layer.icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] leading-5 font-medium">{row.item.label}</span>
+        <span className="block truncate text-[length:var(--glass-search-result-font,15px)] leading-5 font-medium">{row.item.label}</span>
         {row.item.description && <span className="block truncate text-xs leading-4 opacity-60">{row.item.description}</span>}
       </span>
       {rootList && <span className="shrink-0 pr-1 text-xs opacity-50">{row.layer.label}</span>}
@@ -510,7 +513,7 @@ export function GlassSearch({
         className={`group/glass absolute inset-x-0 top-0 h-12 cursor-text rounded-[24px] text-[16px] ${fallback[material]}`}
       >
         {/* The glass layer must be the host's first child. It is shaded for the field's height, however far it has opened. */}
-        <GlassLayer material={material} tint={tint} blur={blur} swell={false} droplet={apart ? 'apart' : 'merged'} restHeight={HEIGHT} optics={glass} />
+        <GlassLayer material={material} tint={tint} blur={blur} swell={spring} pull={false} droplet={apart ? 'apart' : 'merged'} restHeight={HEIGHT} optics={glass} />
         <div ref={clip} className="absolute inset-x-0 top-0 h-12 overflow-hidden rounded-[inherit]">
           <div className="flex h-12 items-center gap-2.5 pl-4 transition-[padding] ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none" style={{ paddingRight: apart ? room + 8 : 14, transitionDuration: `${apart ? time.rowMs : time.rowBackMs}ms` }}>
             <Lens />

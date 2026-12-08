@@ -222,10 +222,10 @@ export default function App() {
         </header>
 
         <section className="mx-auto max-w-[880px] pb-3 pt-3 text-center">
-          <span className="text-[9px] font-medium tracking-[0.2em] text-white/55 sm:text-[10px] sm:tracking-[0.23em]">
+          <span className="text-[10px] font-medium tracking-[0.17em] text-white/65 sm:tracking-[0.2em]">
             YOUR EVERYDAY LAUNCHPAD
           </span>
-          <h2 className="mt-2 text-balance font-semibold leading-[1.16] tracking-[-.035em] text-white [font-size:clamp(32px,8.5vw,52px)]">
+          <h2 className="mt-2 text-balance font-semibold leading-[1.18] tracking-[-.03em] text-white [font-size:clamp(30px,8.3vw,48px)]">
             心系生活<em className="not-italic text-white/85">每一程</em>
           </h2>
           <p className="mt-1.5 text-[13px] text-white/70 sm:text-sm">Caring for every journey</p>
@@ -233,7 +233,7 @@ export default function App() {
 
         <section aria-label="网页搜索" className="mx-auto w-full max-w-[720px]">
           <SearchBar engine={engine} onEngine={setEngine} inputRef={searchRef} onSearch={runSearch} />
-          <p className="mt-2 hidden text-center text-[10px] text-white/60 [text-shadow:0_1px_3px_rgba(2,10,26,.6)] sm:block">
+          <p className="mt-2 hidden text-center text-[11px] leading-4 text-white/65 [text-shadow:0_1px_3px_rgba(2,10,26,.6)] sm:block">
             按 <kbd className="rounded border border-white/20 bg-white/10 px-1 py-px">/</kbd> 开始搜索 · ↑↓
             选择联想词 · 输入网址后回车直达
           </p>
@@ -242,10 +242,10 @@ export default function App() {
         <section aria-labelledby="siteTitle" className="mt-4">
           <div className="mb-2.5 flex items-end justify-between gap-4 px-1">
             <div>
-              <span className="block text-[9px] leading-tight font-medium tracking-[0.19em] text-white/55">YOUR FAVORITES</span>
+              <span className="block text-[10px] leading-tight font-medium tracking-[0.17em] text-white/65">YOUR FAVORITES</span>
               <h2
                 id="siteTitle"
-                className="mt-1 text-[21px] font-semibold leading-tight tracking-[-.02em] text-white sm:text-[23px]"
+                className="mt-1 text-[20px] font-semibold leading-tight tracking-[-.02em] text-white sm:text-[22px]"
               >
                 快捷入口
               </h2>

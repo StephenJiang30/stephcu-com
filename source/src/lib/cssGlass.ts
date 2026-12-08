@@ -146,7 +146,7 @@ function apply(el: HTMLElement) {
   el.style.setProperty('--lg-lens', `url("#${lens.id}")`)
 }
 
-const surface = '.steph-glass[data-glass-host], .steph-glass-search > [data-glass-host]'
+const surface = '.steph-glass[data-glass-host], .steph-glass-search > [data-glass-host], .steph-glass-tabs > [data-glass-tab-surface]'
 const wallpaperCard = '[data-glass-wallpaper-fallback]'
 const wallpaperLayer = '[data-wallpaper]'
 

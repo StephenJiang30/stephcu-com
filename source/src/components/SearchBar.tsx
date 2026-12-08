@@ -21,8 +21,11 @@ const ENGINE_LOGO: Record<EngineId, string> = {
   baidu: baiduLogo,
 }
 
+const SEARCH_GLASS_TINT = 0.24
+const SEARCH_GLASS_OPTICS = { ...controlOptics, frostMix: 0.25 }
+
 function EngineLogo({ engine }: { engine: EngineId }) {
-  return <img src={ENGINE_LOGO[engine]} alt="" className="size-5 shrink-0 rounded-[5px] bg-white object-contain p-0.5" />
+  return <img src={ENGINE_LOGO[engine]} alt="" className="size-[18px] shrink-0 rounded-[5px] bg-white object-contain p-0.5 sm:size-5" />
 }
 
 export function SearchBar({
@@ -83,9 +86,10 @@ export function SearchBar({
         value={engine}
         onValueChange={(value) => onEngine(value)}
         size="md"
-        className="steph-glass steph-glass-tabs [&_button]:!text-white [&_span]:[text-shadow:0_1px_3px_rgba(2,10,26,.55)]"
+        className="steph-glass-tabs [&_button]:!text-white [&_span]:[text-shadow:0_1px_3px_rgba(2,10,26,.55)]"
         highlightClassName="steph-glass-selection"
         keepContentVisible
+        trackGlass={{ tint: SEARCH_GLASS_TINT, optics: SEARCH_GLASS_OPTICS }}
       />
 
       <div className="flex w-full items-center gap-2.5">
@@ -95,9 +99,10 @@ export function SearchBar({
           placeholder={ENGINES[engine].placeholder}
           className="steph-glass-search w-full"
           layers={[layer]}
-          tint={0.38}
-          blur={1.5}
-          optics={controlOptics}
+          tint={SEARCH_GLASS_TINT}
+          blur={0}
+          optics={SEARCH_GLASS_OPTICS}
+          spring
           onLayerChange={(value) => {
             if (value) onEngine(value as EngineId)
           }}
@@ -113,8 +118,8 @@ export function SearchBar({
         />
         <GlassButton
           size="lg"
-          className="steph-glass"
-          tint={0.25}
+          className="steph-glass steph-glass-submit max-sm:!px-4"
+          tint={SEARCH_GLASS_TINT}
           icon={<SearchIcon size={18} />}
           onClick={() => submit(queryRef.current)}
           aria-label="搜索"
