@@ -8,6 +8,7 @@ import {
 } from '@/components/liquid-glass/glass-search'
 import { SearchIcon } from '@/components/icons'
 import { ENGINES, ENGINE_IDS } from '@/lib/defaults'
+import { controlOptics } from '@/lib/glassAppearance'
 import { directUrl, requestSuggestions, suggestionsFrom } from '@/lib/search'
 import type { EngineId } from '@/lib/types'
 
@@ -89,7 +90,8 @@ export function SearchBar({
         value={engine}
         onValueChange={(value) => onEngine(value)}
         size="md"
-        className="!bg-black/30 [&_button]:!text-white/85 [&_span]:[text-shadow:0_1px_3px_rgba(2,10,26,.55)]"
+        className="steph-glass [&_button]:!text-white [&_span]:[text-shadow:0_1px_3px_rgba(2,10,26,.55)]"
+        highlightClassName="steph-glass-selection"
       />
 
       <div className="flex w-full items-center gap-2.5">
@@ -97,9 +99,11 @@ export function SearchBar({
           key={engine}
           label="搜索网页"
           placeholder={ENGINES[engine].placeholder}
-          className="w-full"
+          className="steph-glass-search w-full"
           layers={[layer]}
-          tint={0.3}
+          tint={0.38}
+          blur={1.5}
+          optics={controlOptics}
           onLayerChange={(value) => {
             if (value) onEngine(value as EngineId)
           }}
@@ -115,6 +119,8 @@ export function SearchBar({
         />
         <GlassButton
           size="lg"
+          className="steph-glass"
+          tint={0.25}
           icon={<SearchIcon size={18} />}
           onClick={() => submit(queryRef.current)}
           aria-label="搜索"

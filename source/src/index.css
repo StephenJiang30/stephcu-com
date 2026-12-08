@@ -33,6 +33,62 @@ input {
   background: rgba(213, 232, 255, 0.28);
 }
 
+.steph-glass,
+.steph-glass-search > [data-glass-host] {
+  --glass-tint: #122b45;
+  color: #f8faff;
+  text-shadow: 0 1px 3px rgb(5 16 30 / 70%);
+}
+
+:is(.steph-glass, .steph-glass-search > [data-glass-host]):not([data-glass-ready]) {
+  --steph-glass-fill: rgb(16 34 54 / 45%);
+  --steph-glass-blur: 3px;
+  background: linear-gradient(162deg, rgb(220 241 255 / 15%), transparent 48%, rgb(159 204 239 / 9%)),
+    var(--steph-glass-fill);
+  border-color: rgb(224 243 255 / 32%);
+  box-shadow: inset 0 1px 0 rgb(237 249 255 / 43%), inset 0 -1px 0 rgb(170 219 255 / 17%),
+    inset 0 0 0 1px rgb(218 239 255 / 10%), 0 4px 14px rgb(3 11 25 / 24%);
+  -webkit-backdrop-filter: blur(var(--steph-glass-blur)) saturate(1.2);
+  backdrop-filter: blur(var(--steph-glass-blur)) saturate(1.2) var(--lg-lens, );
+}
+
+.steph-glass.steph-glass-panel:not([data-glass-ready]) {
+  --steph-glass-fill: rgb(13 28 48 / 76%);
+  --steph-glass-blur: 5px;
+}
+
+.steph-glass[aria-checked="true"]:not([data-glass-ready]),
+button.steph-glass:hover:not(:disabled):not([data-glass-ready]),
+a:hover > .steph-glass:not([data-glass-ready]) {
+  border-color: rgb(224 243 255 / 54%);
+  --steph-glass-fill: rgb(37 66 93 / 56%);
+}
+
+.steph-glass-selection,
+.steph-glass-row,
+.steph-glass-file::file-selector-button,
+.steph-glass-search [data-glass-item][data-highlighted] {
+  background: linear-gradient(155deg, rgb(201 233 255 / 27%), rgb(164 208 249 / 9%) 62%, rgb(198 227 255 / 18%));
+  border-color: rgb(195 227 255 / 23%);
+  box-shadow: inset 0 1px 0 rgb(235 248 255 / 33%), inset 0 -1px 0 rgb(162 209 242 / 22%);
+}
+
+.steph-glass-row {
+  background: linear-gradient(155deg, rgb(201 233 255 / 10%), rgb(164 208 249 / 3%) 70%, rgb(198 227 255 / 8%));
+}
+
+.steph-glass-row[data-editing] {
+  background-color: rgb(150 207 255 / 16%);
+  border-color: rgb(224 243 255 / 50%);
+}
+
+.steph-glass:not(.steph-glass-panel):focus-visible,
+.steph-glass-search > [data-glass-host]:has(input:focus-visible),
+.steph-glass:has(input:focus-visible) {
+  outline: 2px solid #c6e5ff;
+  outline-offset: 2px;
+}
+
 /* 壁纸淡入 */
 @keyframes lg-fade {
   from {

@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useContext, useEffect, useRef } from 'react'
+import { GlassBackdropReadable } from './glass-availability'
 
 import { drawAround } from './dom-snapshot'
 import { GlassStyles } from './glass-layer'
@@ -131,6 +132,7 @@ export type GlassLensProps = {
 }
 
 export function GlassLens({ value, disabled = false }: GlassLensProps) {
+  const backdropReadable = useContext(GlassBackdropReadable)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const syncRef = useRef<((slide: boolean) => void) | null>(null)
 
@@ -138,7 +140,7 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
     const canvas = canvasRef.current
     const root = canvas?.parentElement
     const ctx = canvas?.getContext('2d')
-    const engine = disabled ? null : getGlassEngine()
+    const engine = disabled || !backdropReadable ? null : getGlassEngine()
     if (!canvas || !root || !ctx || !engine) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -570,7 +572,7 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
       delete root.dataset.glassMoving
       delete root.dataset.glassTraveling
     }
-  }, [disabled])
+  }, [disabled, backdropReadable])
 
   useEffect(() => {
     syncRef.current?.(true)

@@ -1,6 +1,7 @@
 import { GlassCard } from '@/components/liquid-glass'
 import { ArrowUpRightIcon } from '@/components/icons'
 import { SiteIcon } from '@/components/SiteIcon'
+import { controlOptics } from '@/lib/glassAppearance'
 import type { Site } from '@/lib/types'
 import { hostOf } from '@/lib/util'
 
@@ -14,10 +15,10 @@ export function SiteTile({ site }: { site: Site }) {
       className="group block rounded-[24px] outline-none focus-visible:ring-2 focus-visible:ring-[#c6e5ff] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
     >
       <GlassCard
-        tint={0}
-        blur={0}
-        optics={{ frostMix: 0, refraction: 0.3, bendCurve: 22, saturation: 1.08 }}
-        className="h-full min-h-[126px] rounded-[24px] px-4 py-4 transition-transform duration-300 ease-[cubic-bezier(.2,.7,.2,1)] group-hover:-translate-y-1 group-active:translate-y-0 group-active:scale-[0.985]"
+        tint={0.22}
+        blur={1}
+        optics={{ ...controlOptics, frostMix: 0.25, bendCurve: 10, saturation: 1.15 }}
+        className="steph-glass h-full min-h-[126px] rounded-[24px] px-4 py-4 transition-transform duration-300 ease-[cubic-bezier(.2,.7,.2,1)] group-hover:-translate-y-1 group-active:translate-y-0 group-active:scale-[0.985]"
       >
         <div className="flex h-full flex-col justify-between gap-4">
           <div className="flex items-start justify-between">

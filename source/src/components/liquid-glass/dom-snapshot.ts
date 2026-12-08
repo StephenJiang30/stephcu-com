@@ -107,7 +107,7 @@ const isSameOrigin = (src: string) => {
 const copies = new Map<string, HTMLImageElement>()
 
 /** Our own copy of an image by URL: a CSS background, or an <img> the page loaded without CORS. */
-function imageCopy(src: string) {
+export function imageCopy(src: string) {
   let image = copies.get(src)
   if (!image) {
     if (copies.size > 200) copies.clear()

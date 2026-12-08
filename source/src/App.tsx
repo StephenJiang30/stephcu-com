@@ -5,6 +5,9 @@ import { SiteTile } from '@/components/SiteTile'
 import { SitesDialog } from '@/components/SitesDialog'
 import { WallpaperDialog } from '@/components/WallpaperDialog'
 import { GlassButton } from '@/components/liquid-glass'
+import { GlassBackdropReadable } from '@/components/liquid-glass/glass-availability'
+import { GlassLayer } from '@/components/liquid-glass/glass-layer'
+import { imageCopy } from '@/components/liquid-glass/dom-snapshot'
 import { GlassToaster } from '@/components/liquid-glass/glass-toast'
 import { toast } from '@/components/liquid-glass/glass-toast'
 import { GlobeIcon, ImageIcon, PencilIcon, RefreshIcon } from '@/components/icons'
@@ -13,6 +16,7 @@ import { useIpLocation } from '@/hooks/useIpLocation'
 import { useSites } from '@/hooks/useSites'
 import { useWallpaper } from '@/hooks/useWallpaper'
 import { DEFAULT_SITES, ENGINES, ENGINE_IDS, STORAGE, WALLPAPER_SOURCES } from '@/lib/defaults'
+import { controlOptics } from '@/lib/glassAppearance'
 import { LOGO_SRC } from '@/lib/logo'
 import { directUrl } from '@/lib/search'
 import type { EngineId, WallpaperId } from '@/lib/types'
@@ -34,6 +38,7 @@ export default function App() {
   const [sitesOpen, setSitesOpen] = useState(false)
   const [glow, setGlow] = useState(false)
   const [savedPreference, setSavedPreference] = useState(true)
+  const [readableImage, setReadableImage] = useState('')
 
   const searchRef = useRef<HTMLDivElement | null>(null)
   const glowTimer = useRef(0)
@@ -41,6 +46,16 @@ export default function App() {
   useEffect(() => {
     storageSet(STORAGE.engine, engine)
   }, [engine])
+
+  useEffect(() => {
+    if (!image) return
+    // Reuse the renderer's CORS copy without changing the visible wallpaper request.
+    const copy = imageCopy(image)
+    const loaded = () => setReadableImage(image)
+    if (copy.complete && copy.naturalWidth > 0) loaded()
+    copy.addEventListener('load', loaded)
+    return () => copy.removeEventListener('load', loaded)
+  }, [image])
 
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
@@ -61,7 +76,7 @@ export default function App() {
       if (tag === 'INPUT' || tag === 'TEXTAREA' || active?.isContentEditable) return
       if (document.querySelector('dialog[open]')) return
       event.preventDefault()
-      searchRef.current?.querySelector('input')?.focus()
+      searchRef.current?.querySelector<HTMLInputElement>('.steph-glass-search input')?.focus()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -117,7 +132,7 @@ export default function App() {
           ? source.name
           : `${source.name} · ${day.slice(5).replace('-', '.')}`
 
-  return (
+  const page = (
     <div
       className="relative min-h-dvh bg-[#182d43] bg-cover bg-center"
       style={{
@@ -153,17 +168,19 @@ export default function App() {
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(4,19,36,.33),rgba(6,20,41,.31)_35%,rgba(6,19,36,.5))]" />
       </div>
 
-      <div className="relative mx-auto w-full max-w-[1120px] px-4 pb-16 sm:px-6 lg:px-10">
+      <div data-glass-skip="" className="relative mx-auto w-full max-w-[1120px] px-4 pb-16 sm:px-6 lg:px-10">
         <header className="flex min-h-[82px] items-center justify-between gap-3 sm:min-h-[100px] sm:gap-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
+              data-glass-host=""
               onClick={showGlow}
               aria-label="点亮四周流光"
               title="点亮四周流光"
-              className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-white p-[3px] shadow-[0_3px_14px_rgba(2,18,44,.18)] transition active:scale-95"
+              className="steph-glass grid size-9 shrink-0 place-items-center rounded-full p-[3px] transition active:scale-95"
             >
-              <img src={LOGO_SRC} alt="" className="size-full object-contain" />
+              <GlassLayer material="clear" tint={0.12} optics={controlOptics} swell={false} />
+              <img src={LOGO_SRC} alt="" className="size-full rounded-full bg-white object-contain" />
             </button>
             <div className="min-w-0">
               <h1 className="truncate text-[18px] font-semibold leading-tight tracking-tight sm:text-[20px]">
@@ -182,7 +199,7 @@ export default function App() {
             </span>
             <GlassButton
               size="md" iconPosition="start" tint={0.25}
-              className="!px-3.5 sm:!px-5"
+              className="steph-glass !px-3.5 sm:!px-5"
               icon={<ImageIcon size={16} />}
               onClick={() => setWallpaperOpen(true)}
               aria-label="选择背景图片源"
@@ -191,7 +208,7 @@ export default function App() {
             </GlassButton>
             <GlassButton
               size="md" iconPosition="start" tint={0.25}
-              className="w-10 !px-0"
+              className="steph-glass w-10 !px-0"
               icon={<RefreshIcon size={16} />}
               onClick={next}
               aria-label="刷新壁纸"
@@ -199,7 +216,7 @@ export default function App() {
             />
             <GlassButton
               size="md" iconPosition="start" tint={0.25}
-              className="!px-3.5 sm:!px-5"
+              className="steph-glass !px-3.5 sm:!px-5"
               icon={<PencilIcon size={16} />}
               onClick={() => setSitesOpen(true)}
               aria-label="管理站点"
@@ -322,4 +339,6 @@ export default function App() {
       </div>
     </div>
   )
+
+  return <GlassBackdropReadable value={!image || readableImage === image}>{page}</GlassBackdropReadable>
 }

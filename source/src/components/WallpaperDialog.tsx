@@ -8,6 +8,8 @@ import {
   GlassDialogFooter,
   GlassDialogTitle,
 } from '@/components/liquid-glass/glass-dialog'
+import { GlassLayer } from '@/components/liquid-glass/glass-layer'
+import { controlOptics, panelOptics } from '@/lib/glassAppearance'
 import { CheckIcon } from '@/components/icons'
 import { WALLPAPER_IDS, WALLPAPER_SOURCES } from '@/lib/defaults'
 import type { WallpaperId } from '@/lib/types'
@@ -51,13 +53,13 @@ export function WallpaperDialog({
 }) {
   return (
     <GlassDialog open={open} onOpenChange={onOpenChange}>
-      <GlassDialogContent tint={0.7} className="w-[min(34rem,calc(100vw-2rem))]">
+      <GlassDialogContent tint={0.56} blur={4} optics={panelOptics} className="steph-glass steph-glass-panel w-[min(34rem,calc(100vw-2rem))]">
         <GlassDialogTitle className="text-[22px] font-semibold tracking-tight">选择你的风景</GlassDialogTitle>
         <GlassDialogDescription className="mt-1 text-[13px] text-white/60">
           为每一次打开，换一种心情。
         </GlassDialogDescription>
 
-        <div role="radiogroup" aria-label="背景图片源" className="mt-5 grid gap-2.5">
+        <div role="radiogroup" aria-label="背景图片源" className="mt-5 grid min-h-0 gap-2.5 overflow-y-auto">
           {WALLPAPER_IDS.map((id) => {
             const active = source === id
             return (
@@ -66,13 +68,11 @@ export function WallpaperDialog({
                 type="button"
                 role="radio"
                 aria-checked={active}
+                data-glass-host=""
                 onClick={() => onChoose(id)}
-                className={`flex w-full items-center gap-3 rounded-2xl border px-3 py-2.5 text-left transition ${
-                  active
-                    ? 'border-white/45 bg-white/10'
-                    : 'border-white/10 bg-white/[0.03] hover:bg-white/[0.07]'
-                }`}
+                className="steph-glass flex w-full items-center gap-3 rounded-2xl border px-3 py-2.5 text-left transition"
               >
+                <GlassLayer material="clear" tint={active ? 0.46 : 0.3} optics={controlOptics} swell={false} />
                 <span
                   aria-hidden
                   className="size-11 shrink-0 rounded-xl border border-white/20 shadow-inner"
@@ -108,7 +108,10 @@ export function WallpaperDialog({
               : '当前浏览器无法保存偏好，本次切换仍然有效。请允许此网站使用本地存储。'}
           </p>
           <div className="flex justify-end">
-            <GlassDialogClose variant="quiet">完成</GlassDialogClose>
+            <GlassDialogClose variant="quiet" data-glass-host="" className="steph-glass">
+              <GlassLayer material="clear" tint={0.34} optics={controlOptics} swell={false} />
+              完成
+            </GlassDialogClose>
           </div>
         </GlassDialogFooter>
       </GlassDialogContent>

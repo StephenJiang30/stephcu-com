@@ -5,8 +5,7 @@
  * 或运行中丢失时，组件只剩一层“磨砂纯色”。这里用 CSS + SVG 位移滤镜补一块**会折射**的玻璃：
  * 同一块 backdrop-filter 上叠一张按尺寸生成的倒角法线图，边缘把背景弯进来，配 1px 边光与投影。
  *
- * 只在 `html.lg-css-glass` 下生效，并且只作用于还没被引擎绘制出来的 host
- * （`[data-glass-host]:not([data-glass-ready])`）——引擎一旦画好，CSS 自动让位，互不打架。
+ * CSS 只在控件没有 WebGL 画布时使用位移滤镜。
  */
 
 const SVGNS = 'http://www.w3.org/2000/svg'
@@ -17,7 +16,6 @@ const cache = new Map<string, Lens>()
 let seq = 0
 let svgRoot: SVGSVGElement | null = null
 let defs: SVGDefsElement | null = null
-let observer: ResizeObserver | null = null
 let started = false
 
 function ensureDefs() {
@@ -136,9 +134,8 @@ function supportsBackdropUrl(): boolean {
 }
 
 function apply(el: HTMLElement) {
-  if (!el.isConnected) return
+  if (!el.isConnected || el.hasAttribute('data-glass-ready')) return
   if (el.clientWidth < 12 || el.clientHeight < 12) return
-  if (!supportsBackdropUrl()) return
   const radius = Math.min(
     parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0,
     el.clientWidth / 2,
@@ -149,52 +146,38 @@ function apply(el: HTMLElement) {
   el.style.setProperty('--lg-lens', `url("#${lens.id}")`)
 }
 
-function attachAll(root: ParentNode) {
-  root.querySelectorAll<HTMLElement>('[data-glass-host]').forEach((el) => {
-    if (!observer) return
-    observer.observe(el)
-    apply(el)
-  })
+const surface = '.steph-glass[data-glass-host], .steph-glass-search > [data-glass-host]'
+
+function visitSurfaces(node: Node, visit: (el: HTMLElement) => void) {
+  if (!(node instanceof HTMLElement)) return
+  if (node.matches(surface)) visit(node)
+  node.querySelectorAll<HTMLElement>(surface).forEach(visit)
 }
 
 function activate() {
-  const html = document.documentElement
-  if (html.classList.contains('lg-glass')) return
-  // 基础层：不合时机、不看 WebGL——每一块「引擎还没画出来」的表面都直接由 CSS 折射。
-  // 引擎画好了，`[data-glass-ready]` 一出现，CSS 就自动让位给画布。
-  html.classList.add('lg-glass')
-  if (!observer) {
-    observer = new ResizeObserver((entries) => {
-      for (const entry of entries) apply(entry.target as HTMLElement)
-    })
-  }
-  attachAll(document)
-  // 后挂载的浮层（对话框、Toast）也要跟上
+  if (!supportsBackdropUrl() || typeof ResizeObserver !== 'function') return
+  const observer = new ResizeObserver((entries) => {
+    for (const entry of entries) apply(entry.target as HTMLElement)
+  })
+  const attach = (el: HTMLElement) => observer.observe(el)
+  visitSurfaces(document.body, attach)
   new MutationObserver((records) => {
     for (const record of records) {
-      record.addedNodes.forEach((node) => {
-        if (node.nodeType !== 1) return
-        const el = node as HTMLElement
-        if (el.matches('[data-glass-host]')) {
-          observer?.observe(el)
-          apply(el)
-        } else {
-          attachAll(el)
-        }
+      if (record.type === 'attributes') {
+        const el = record.target as HTMLElement
+        if (el.matches(surface)) apply(el)
+        continue
+      }
+      record.removedNodes.forEach((node) => {
+        visitSurfaces(node, (el) => {
+          if (!el.isConnected) observer.unobserve(el)
+        })
       })
+      record.addedNodes.forEach((node) => visitSurfaces(node, attach))
     }
-  }).observe(document.body, { childList: true, subtree: true })
+  }).observe(document.body, { childList: true, subtree: true, attributeFilter: ['data-glass-ready'] })
 }
 
-/**
- * 图源不带 CORS（Spotlight / NASA）时，引擎的快照里没有这张图：整页压成 CSS 玻璃。
- * 其余情况保持「谁画出来谁用引擎，没画出来的由 CSS 顶住」。
- */
-export function setCssGlass() {
-  activate()
-}
-
-/** 启动兜底：无条件挂上基础层，剩下的交给「每块玻璃自己有没有被画出来」。 */
 export function installCssGlassFallback() {
   if (started) return
   started = true
