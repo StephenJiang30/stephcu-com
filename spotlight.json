@@ -1,9 +1,29 @@
 {
-  "day": "2026-12-08",
+  "day": "2026-12-09",
   "photos": [
     {
-      "landscape": "https://res.public.onecdn.static.microsoft/creativeservice/348f0894-4a49-06e7-bcd4-b1de0ea0ab9e_lock2025-b54_wl_forbiddencitychina_gettyimages-1485407714_1920x1080.jpg",
-      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/8f6983ad-81b7-261c-cf6a-d0c84a3a3e5a_lock2025-b54_wl_forbiddencitychina_gettyimages-1485407714_1080x1920.jpg"
+      "landscape": "https://res.public.onecdn.static.microsoft/creativeservice/1c0e9ad5-d3ec-099e-dcc6-0d0a0eb35878_lock2026-b62_wl_yellowbackfusilierfish_gettyimages-615410739_1920x1080.jpg",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/de16cd1d-b390-b844-b214-1882327542df_lock2026-b62_wl_yellowbackfusilierfish_gettyimages-615410739_1080x1920.jpg"
+    },
+    {
+      "landscape": "https://res.public.onecdn.static.microsoft/creativeservice/bfb26491-0290-b85f-8dd2-28ad915d6c08_lock2025-b56_wl_greatblueheronflorida_shutterstock_2293254791_1920x1080.jpg",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/bf4df361-a100-3ba0-5ba0-349860ca5e0d_lock2025-b56_wl_greatblueheronflorida_shutterstock_2293254791_1080x1920.jpg"
+    },
+    {
+      "landscape": "https://res.public.onecdn.static.microsoft/creativeservice/343a2cb1-0fc9-da6c-c986-cd1c05491dff_lock2025-b53_wl_lakehavasuarizona_gettyimages-1288568518_1920x1080.jpg",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/022cc965-729b-3839-fc2a-6e2572e3ec7a_lock2025-b53_wl_lakehavasuarizona_gettyimages-1288568518_1080x1920.jpg"
+    },
+    {
+      "landscape": "https://res.public.onecdn.static.microsoft/creativeservice/b7ccc2de-8093-d3af-d2f6-417a79e5d6e9_lock2026-b61_chamonixblancfrance_gettyimages-1357933936_1920x1080.jpg",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/f5a37b66-f0f9-65c7-7a51-d374eed3fc84_lock2026-b61_chamonixblancfrance_gettyimages-1357933936_1080x1920.jpg"
+    },
+    {
+      "landscape": "https://res.public.onecdn.static.microsoft/creativeservice/20441712-3027-8669-fe11-99dd4cc613af_lock2025-b57_wl_sikkimindia_gettyimages-898186772_1920x1080.jpg",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/32ee92bf-0444-7dd3-c973-628e8e902e56_lock2025-b57_wl_sikkimindia_gettyimages-898186772_1080x1920.jpg"
+    },
+    {
+      "landscape": "https://res.public.onecdn.static.microsoft/creativeservice/aa401a33-2398-8d77-9690-e879a80e8e4b_lock2026-b61_yvoirefrance_estockphoto_2500-296610-01_rm_1920x1080.jpg",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/b2c0cf69-52c2-7468-4b33-a13b235187ef_lock2026-b61_yvoirefrance_estockphoto_2500-296610-01_rm_1080x1920.jpg"
     },
     {
       "landscape": "https://res.public.onecdn.static.microsoft/creativeservice/195e52da-cecd-5215-198e-666b35d22cdd_lock2024-b50_wl_alonnisosgreece_estockphoto_2001-475829-01_rm_1920x1080.jpg",
@@ -24,6 +44,10 @@
     {
       "landscape": "https://res.public.onecdn.static.microsoft/creativeservice/1d928198-09d4-03b4-3330-e7af48740c4f_lock2025-b58_wl_cavesofherculesmorocco_gettyimages-1655291347_1920x1080.jpg",
       "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/dabe8865-9c23-d07b-dd3a-15d503cb3b3e_lock2025-b58_wl_cavesofherculesmorocco_gettyimages-1655291347_1080x1920.jpg"
+    },
+    {
+      "landscape": "https://res.public.onecdn.static.microsoft/creativeservice/348f0894-4a49-06e7-bcd4-b1de0ea0ab9e_lock2025-b54_wl_forbiddencitychina_gettyimages-1485407714_1920x1080.jpg",
+      "portrait": "https://res.public.onecdn.static.microsoft/creativeservice/8f6983ad-81b7-261c-cf6a-d0c84a3a3e5a_lock2025-b54_wl_forbiddencitychina_gettyimages-1485407714_1080x1920.jpg"
     }
   ]
 }
