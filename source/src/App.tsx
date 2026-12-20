@@ -194,13 +194,11 @@ export default function App() {
             </span>
             <GlassButton
               size="md" iconPosition="start" tint={0.25}
-              className="steph-glass !px-3.5 sm:!px-5"
+              className="steph-glass w-10 !px-0"
               icon={<ImageIcon size={16} />}
               onClick={() => setWallpaperOpen(true)}
               aria-label="选择背景图片源"
-            >
-              <span className="hidden sm:inline">背景</span>
-            </GlassButton>
+            />
             <GlassButton
               size="md" iconPosition="start" tint={0.25}
               className="steph-glass w-10 !px-0"
@@ -211,13 +209,11 @@ export default function App() {
             />
             <GlassButton
               size="md" iconPosition="start" tint={0.25}
-              className="steph-glass !px-3.5 sm:!px-5"
+              className="steph-glass w-10 !px-0"
               icon={<PencilIcon size={16} />}
               onClick={() => setSitesOpen(true)}
               aria-label="管理站点"
-            >
-              <span className="hidden sm:inline">管理站点</span>
-            </GlassButton>
+            />
           </div>
         </header>
 

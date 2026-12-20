@@ -295,8 +295,6 @@ export function GlassSearch({
   // The layers that answered, as chips: a press narrows the search to one.
   const chips = useMemo(() => (chosen ? [] : layers.filter((l) => answered.has(l))), [chosen, layers, answered])
   const top = rows[0]
-  // The best match completes what is typed, when it begins with it.
-  const completion = top && query && query.length < 32 && top.item.label.length > query.length && fold(top.item.label.slice(0, query.length)) === fold(query) ? top.item.label.slice(query.length) : ''
 
   const loading = waiting > 0
   const open = active && (rows.length > 0 || !loading)
@@ -439,12 +437,7 @@ export function GlassSearch({
   }, [])
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    const input = e.currentTarget
-    const atEnd = input.selectionStart === query.length && input.selectionEnd === query.length
-    if (completion && top && ((e.key === 'Tab' && !e.shiftKey) || (e.key === 'ArrowRight' && atEnd))) {
-      e.preventDefault()
-      type(top.item.label)
-    } else if (e.key === 'Backspace' && !query && chosen) {
+    if (e.key === 'Backspace' && !query && chosen) {
       e.preventDefault()
       pick(null)
     } else if (e.key === 'Escape' && (query || chosen)) {
@@ -568,13 +561,6 @@ export function GlassSearch({
                   ) : (
                     placeholder
                   )}
-                </span>
-              )}
-              {completion && (
-                <span aria-hidden className="pointer-events-none absolute inset-0 flex items-center overflow-hidden font-medium whitespace-pre">
-                  <span className="invisible">{query}</span>
-                  <span className="rounded-[5px] bg-current/15">{completion}</span>
-                  <span className="truncate font-normal opacity-50"> — {top.layer.label}</span>
                 </span>
               )}
             </div>
