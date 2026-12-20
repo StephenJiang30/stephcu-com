@@ -39,6 +39,8 @@ export type GlassSearchProps = {
   placeholder?: string
   /** Runs when a result is chosen: Enter on the highlighted one, or a press. Return a promise and the result stays pending until it settles; then the field empties. */
   onAction?: (item: GlassSearchItem, layer: GlassSearchLayer) => unknown
+  /** Submit the input text on Enter while result clicks still use onAction. */
+  onSubmitQuery?: (query: string) => void
   onQueryChange?: (query: string) => void
   /** The layer the field looks in alone at first (its `value`). Default: every layer. */
   defaultLayer?: string | null
@@ -200,6 +202,7 @@ export function GlassSearch({
   label,
   placeholder,
   onAction,
+  onSubmitQuery,
   onQueryChange,
   defaultLayer = null,
   onLayerChange,
@@ -533,7 +536,13 @@ export function GlassSearch({
               <CommandInput
                 aria-label={label}
                 // Command is an inline list, open at all times to itself: the field says what the glass shows.
-                render={<input aria-expanded={open} />}
+                render={<input aria-expanded={open} onKeyDownCapture={(event) => {
+                  if (event.key !== 'Enter' || !onSubmitQuery) return
+                  event.stopPropagation()
+                  if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
+                  event.preventDefault()
+                  onSubmitQuery(event.currentTarget.value)
+                }} />}
                 placeholder={placeholder}
                 onKeyDown={onKeyDown}
                 autoComplete="off"

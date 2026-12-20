@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 
 import baiduLogo from '@/assets/baidu.png'
 import bingLogo from '@/assets/bing.svg'
@@ -40,15 +40,16 @@ export function SearchBar({
   onSearch: (text: string, engine: EngineId) => void
 }) {
   const [query, setQuery] = useState('')
-  const queryRef = useRef('')
-  const handledRef = useRef(false)
-  const engineRef = useRef(engine)
-  engineRef.current = engine
 
   const submit = (text: string) => {
     const value = text.trim()
     if (!value) return
-    onSearch(value, engineRef.current)
+    onSearch(value, engine)
+  }
+
+  const changeEngine = (next: EngineId) => {
+    if (next !== engine) setQuery('')
+    onEngine(next)
   }
 
   const layer: GlassSearchLayer = {
@@ -67,14 +68,6 @@ export function SearchBar({
     <div
       ref={inputRef}
       className="flex w-full flex-col items-center gap-2"
-      onKeyDownCapture={(event) => {
-        if (event.key !== 'Enter') return
-        handledRef.current = false
-        // GlassSearch 先处理（选中联想词）；没处理就当作直接搜索。
-        window.setTimeout(() => {
-          if (!handledRef.current) submit(queryRef.current || query)
-        }, 0)
-      }}
     >
       <GlassTabs<EngineId>
         aria-label="选择搜索引擎"
@@ -84,7 +77,7 @@ export function SearchBar({
           icon: <EngineLogo engine={id} />,
         }))}
         value={engine}
-        onValueChange={(value) => onEngine(value)}
+        onValueChange={changeEngine}
         size="md"
         className="steph-glass-tabs [&_button]:!text-white [&_span]:[text-shadow:0_1px_3px_rgba(2,10,26,.55)]"
         highlightClassName="steph-glass-selection"
@@ -104,16 +97,11 @@ export function SearchBar({
           optics={SEARCH_GLASS_OPTICS}
           spring
           onLayerChange={(value) => {
-            if (value) onEngine(value as EngineId)
+            if (value) changeEngine(value as EngineId)
           }}
-          onQueryChange={(value) => {
-            queryRef.current = value
-            setQuery(value)
-          }}
-          onAction={(item) => {
-            handledRef.current = true
-            submit(item.value)
-          }}
+          onQueryChange={setQuery}
+          onSubmitQuery={submit}
+          onAction={(item) => submit(item.value)}
           empty={<span>没有匹配的联想词，按回车直接搜索</span>}
         />
         <GlassButton
@@ -121,7 +109,7 @@ export function SearchBar({
           className="steph-glass steph-glass-submit max-sm:!px-4"
           tint={SEARCH_GLASS_TINT}
           icon={<SearchIcon size={18} />}
-          onClick={() => submit(queryRef.current)}
+          onClick={() => submit(inputRef.current?.querySelector<HTMLInputElement>('input[role="combobox"]')?.value ?? '')}
           aria-label="搜索"
         >
           {directUrl(query) ? '前往' : '搜索'}

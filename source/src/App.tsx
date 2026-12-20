@@ -234,8 +234,7 @@ export default function App() {
         <section aria-label="网页搜索" className="mx-auto w-full max-w-[720px]">
           <SearchBar engine={engine} onEngine={setEngine} inputRef={searchRef} onSearch={runSearch} />
           <p className="mt-2 hidden text-center text-[11px] leading-4 text-white/65 [text-shadow:0_1px_3px_rgba(2,10,26,.6)] sm:block">
-            按 <kbd className="rounded border border-white/20 bg-white/10 px-1 py-px">/</kbd> 开始搜索 · ↑↓
-            选择联想词 · 输入网址后回车直达
+            按 <kbd className="rounded border border-white/20 bg-white/10 px-1 py-px">/</kbd> 开始搜索 · 回车提交输入 · 点击联想词搜索
           </p>
         </section>
 
