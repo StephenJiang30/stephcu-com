@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { STORAGE, WALLPAPER_IDS } from '@/lib/defaults'
+import { DEFAULT_WALLPAPER_SOURCE, STORAGE, WALLPAPER_IDS } from '@/lib/defaults'
 import type { WallpaperId, WallpaperSettings } from '@/lib/types'
 import { shanghaiDay, storageGet, storageSet } from '@/lib/util'
 import { resolveWallpaperUrl, type SpotlightFeed } from '@/lib/wallpaper'
@@ -16,7 +16,7 @@ export function readWallpaperSettings(): WallpaperSettings {
   }
   const source = WALLPAPER_IDS.includes(value?.source as WallpaperId)
     ? (value?.source as WallpaperId)
-    : 'bing'
+    : DEFAULT_WALLPAPER_SOURCE
   const offsets: Record<string, number> = {}
   for (const id of OFFSET_KEYS) {
     const offset = value?.offsets?.[id]

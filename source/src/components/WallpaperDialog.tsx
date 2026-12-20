@@ -11,7 +11,7 @@ import {
 import { GlassLayer } from '@/components/liquid-glass/glass-layer'
 import { controlOptics, panelOptics } from '@/lib/glassAppearance'
 import { CheckIcon } from '@/components/icons'
-import { WALLPAPER_IDS, WALLPAPER_SOURCES } from '@/lib/defaults'
+import { DEFAULT_WALLPAPER_SOURCE, WALLPAPER_IDS, WALLPAPER_SOURCES } from '@/lib/defaults'
 import type { WallpaperId } from '@/lib/types'
 
 const SWATCH: Record<WallpaperId, CSSProperties> = {
@@ -81,7 +81,7 @@ export function WallpaperDialog({
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1.5 text-[13px] font-medium text-white/90">
                     {WALLPAPER_SOURCES[id].name}
-                    {id === 'spotlight' && (
+                    {id === DEFAULT_WALLPAPER_SOURCE && (
                       <span className="rounded bg-white/10 px-1.5 py-px text-[9px] text-white/60">默认</span>
                     )}
                   </span>

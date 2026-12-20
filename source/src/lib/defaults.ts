@@ -41,9 +41,11 @@ export const DEFAULT_SITES: Site[] = [
   },
 ]
 
+export const DEFAULT_WALLPAPER_SOURCE: WallpaperId = 'bing'
+
 export const WALLPAPER_SOURCES: Record<WallpaperId, { name: string; link: string; hint?: string }> = {
-  spotlight: { name: 'Windows Spotlight', link: 'https://support.microsoft.com/en-us/windows/experience/personalization/customize-the-lock-screen-in-windows', hint: '微软 Windows 锁屏原图，每日更新，可手动换图' },
   bing: { name: 'Bing 每日一图', link: 'https://www.bing.com/', hint: '每日一幅世界风景，跟随今天更新' },
+  spotlight: { name: 'Windows Spotlight', link: 'https://support.microsoft.com/en-us/windows/experience/personalization/customize-the-lock-screen-in-windows', hint: '微软 Windows 锁屏原图，每日更新，可手动换图' },
   unsplash: { name: 'Unsplash 精选风景', link: 'https://unsplash.com/', hint: '精选山野、湖泊与森林，每日轮换' },
   picsum: { name: 'Lorem Picsum 每日摄影', link: 'https://picsum.photos/', hint: '每天一张随机摄影，让风景多点惊喜' },
   nasa: { name: 'NASA 精选宇宙', link: 'https://images.nasa.gov/', hint: '精选星云与星系，在深空之间轮换' },
